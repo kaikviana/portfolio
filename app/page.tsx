@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { Terminal, Code, X, ExternalLink, ChevronRight, Server, Mail, ArrowUpRight, Zap, MonitorPlay, Coffee } from 'lucide-react';
+import { Terminal, Code, X, ChevronRight, Server, ArrowUpRight, Zap, MonitorPlay, Coffee } from 'lucide-react';
 
 type ProjectData = {
   id: string;
@@ -20,14 +20,14 @@ const projectsData: Record<string, ProjectData> = {
   kssoft: {
     id: 'kssoft',
     title: 'KS SOFT PDV',
-    subtitle: 'Sistema de Frente de Caixa de Alta Performance',
+    subtitle: 'Sistema de Frente de Caixa',
     tags: ['Node.js', 'Fastify', 'PostgreSQL', 'Prisma', 'Vanilla JS'],
-    problem: 'Pequenos e médios varejistas enfrentam gargalos no checkout devido a sistemas lentos e dependência de nuvem, resultando em perdas de conversão.',
-    solution: 'Uma aplicação PDV 100% local e assíncrona. Desenvolvida para garantir resposta em milissegundos e integração com hardware periférico.',
+    problem: 'Pequenos e médios comércios costumam sofrer com lentidão no caixa, principalmente quando a internet oscila.',
+    solution: 'Uma aplicação PDV 100% local, feita para responder rápido aos comandos e integrar facilmente com equipamentos como impressoras e leitores.',
     architecture: [
-      'Backend construído com Node.js e Fastify para I/O não bloqueante.',
-      'Persistência de dados utilizando PostgreSQL e Prisma ORM (conformidade ACID).',
-      'Interface desenvolvida em HTML/CSS/JS Vanilla, utilizando LocalStorage e Chart.js.'
+      'Backend construído em Node.js com foco em leveza.',
+      'Banco de dados organizado com PostgreSQL e Prisma ORM.',
+      'Interface construída com HTML/CSS e JavaScript para rodar em computadores mais simples.'
     ],
     image: '/ks-soft.png', 
     highlight: true,
@@ -35,14 +35,14 @@ const projectsData: Record<string, ProjectData> = {
   landing: {
     id: 'landing',
     title: 'Landing Pages',
-    subtitle: 'Páginas de Alta Conversão e Velocidade',
+    subtitle: 'Páginas Focadas em Conversão',
     tags: ['Next.js', 'Tailwind', 'UI/UX'],
-    problem: 'A perda de engajamento em campanhas ocorre quando o usuário clica em um link de oferta e cai em uma página pesada, confusa ou mal adaptada.',
-    solution: 'Desenvolvimento de vitrines digitais e Landing Pages com carregamento instantâneo. Estrutura focada em guiar os olhos do usuário direto para a ação.',
+    problem: 'O visitante costuma desistir de acessar uma oferta quando clica no link e a página demora muito para carregar ou é confusa.',
+    solution: 'Criação de páginas leves e diretas, estruturadas para facilitar a leitura e a ação do usuário.',
     architecture: [
-      'Design responsivo (Mobile-First) garantindo usabilidade em qualquer tela.',
-      'Otimização de métricas do Core Web Vitals (carregamento ultrarrápido).',
-      'Animações fluidas e arquitetura limpa focada na retenção do usuário.'
+      'Design responsivo, pensado primeiro para o celular.',
+      'Código otimizado para carregar rápido mesmo na internet móvel.',
+      'Estrutura visual organizada para não confundir o visitante.'
     ],
     image: '/meu-portfolio.png', 
     highlight: false,
@@ -50,14 +50,14 @@ const projectsData: Record<string, ProjectData> = {
   linkbio: {
     id: 'linkbio',
     title: 'Hub de Links (Bio)',
-    subtitle: 'Agregador de Links para Instagram',
+    subtitle: 'Agregador de Links',
     tags: ['Mobile-First', 'UI/UX', 'Conversão'],
-    problem: 'O Instagram permite apenas um link no perfil, o que limita severamente o roteamento de tráfego para múltiplos vídeos de campanhas de afiliados.',
-    solution: 'Um agregador de links personalizado (estilo Linktree) construído sob medida. Ele centraliza ofertas de plataformas, redes sociais e contatos em uma única tela ultrarrápida.',
+    problem: 'O Instagram permite apenas um link no perfil, dificultando a divulgação de vários produtos ou contatos ao mesmo tempo.',
+    solution: 'Uma página agregadora construída sob medida. Centraliza todos os seus links importantes em uma tela bem leve.',
     architecture: [
-      'Interface 100% Mobile-First projetada para renderizar instantaneamente no navegador interno do Instagram.',
-      'Arquitetura limpa para evitar taxa de rejeição e maximizar o clique (CTR).',
-      'Design minimalista com botões de alto contraste focados em direcionar o usuário para a conversão final.'
+      'Interface feita para abrir rapidamente no navegador interno do Instagram.',
+      'Design direto ao ponto, com botões bem visíveis para facilitar o acesso.',
+      'Estrutura focada em carregar mesmo com internet 3G.'
     ],
     image: '/hub-link.svg', 
     highlight: false,
@@ -65,14 +65,14 @@ const projectsData: Record<string, ProjectData> = {
   catalogo: {
     id: 'catalogo',
     title: 'Catálogo Digital',
-    subtitle: 'Vitrine White-label Dinâmica',
+    subtitle: 'Catálogo de Produtos Dinâmico',
     tags: ['Next.js', 'Supabase', 'Prisma', 'NextAuth'],
-    problem: 'Plataformas engessadas dificultam a vida de lojistas e afiliados que precisam de gestão rápida de estoque pelo celular e alta taxa de conversão.',
-    solution: 'Plataforma web de alta performance atuando como vitrine inteligente. Permite gestão autônoma (CRUD) com busca em tempo real e redirecionamento otimizado.',
+    problem: 'Sistemas engessados dificultam a vida do lojista que precisa atualizar o estoque e os preços rapidamente pelo celular.',
+    solution: 'Plataforma web que funciona como um catálogo digital prático, onde o dono pode gerenciar os produtos facilmente de qualquer lugar.',
     architecture: [
-      'Painel de Administração blindado com NextAuth (Google OAuth 2.0) restrito ao administrador.',
-      'Backend e Database escaláveis utilizando Supabase (PostgreSQL) e Prisma ORM.',
-      'Upload nativo de mídia direto do celular e arquitetura 100% Mobile-First para o consumidor final.'
+      'Painel administrativo protegido com acesso exclusivo para o dono da loja.',
+      'Banco de dados em nuvem utilizando Supabase e Prisma.',
+      'Envio de fotos direto da galeria do celular, com layout fácil de usar.'
     ],
     image: 'mockup', 
     highlight: false,
@@ -80,11 +80,11 @@ const projectsData: Record<string, ProjectData> = {
   future: {
     id: 'future',
     title: 'Em Breve',
-    subtitle: 'Pipeline de novas integrações',
-    tags: ['Automação', 'API'],
-    problem: 'Estruturando novas regras de negócio e modelagem de dados.',
-    solution: 'Aguarde as próximas atualizações. Os sistemas estão processando novas linhas de código.',
-    architecture: ['Definindo arquitetura...', 'Testando queries...', 'Criando interfaces...'],
+    subtitle: 'Novos projetos a caminho',
+    tags: ['Em desenvolvimento'],
+    problem: 'Organizando novas ideias e necessidades de clientes.',
+    solution: 'Aguarde as próximas atualizações. Estamos trabalhando em novos sistemas.',
+    architecture: ['Estruturando o banco de dados...', 'Construindo o visual...', 'Testando funcionalidades...'],
     image: '', 
     highlight: false,
   }
@@ -97,8 +97,8 @@ export default function Home() {
   const [typedSub, setTypedSub] = useState("");
   const [typingPhase, setTypingPhase] = useState<"name" | "sub" | "done">("name");
   
-  const fullNameStr = "Kaik Sousa";
-  const subStr = "Analista de Projetos de TI Jr & Dev web.";
+  const fullNameStr = "Sanchetz";
+  const subStr = "Desenvolvimento Web";
 
   useEffect(() => {
     let currentName = "";
@@ -177,26 +177,30 @@ export default function Home() {
           className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-2xl"
         >
           <nav className="flex justify-between items-center px-2 py-2 bg-[#030919]/60 backdrop-blur-xl border border-blue-900/30 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.8)] ring-1 ring-blue-500/10">
-            <span className="ml-4 text-slate-100 font-black tracking-tighter text-base md:text-lg">
-              Kaik<span className="text-blue-500">.</span>
-            </span>
+            <div className="flex items-center gap-2 ml-2 md:ml-4">
+              <img 
+                src="/simbolo.png" 
+                alt="Sanchetz Símbolo" 
+                className="w-8 h-8 object-contain md:hidden" 
+              />
+              <img 
+                src="/logo_principal.png" 
+                alt="Sanchetz Desenvolvimento Web" 
+                className="hidden md:block h-6 sm:h-7 w-auto object-contain" 
+              />
+            </div>
             <div className="hidden md:flex gap-6 text-sm font-bold text-slate-400">
               <a href="#inicio" className="hover:text-white transition-colors">Início</a>
               <a href="#sobre" className="hover:text-white transition-colors">Background</a>
               <a href="#ecossistema" className="hover:text-white transition-colors">Projetos</a>
             </div>
             <a href="#contato" className="px-4 md:px-6 py-2 md:py-2.5 bg-gradient-to-r from-blue-700 to-blue-500 text-white rounded-full hover:from-blue-600 hover:to-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all text-[10px] md:text-xs font-black flex items-center gap-1.5 md:gap-2 group tracking-wider md:tracking-widest uppercase">
-              Bora Codar <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              Se interessou? <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
           </nav>
         </motion.div>
 
         <section id="inicio" className="max-w-5xl mx-auto px-5 md:px-6 pt-36 md:pt-52 pb-16 md:pb-20 flex flex-col items-center text-center relative z-10 min-h-[85vh] justify-center">
-          <motion.div initial="hidden" animate="visible" variants={fadeUp} className="inline-flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-blue-950/40 border border-blue-900/50 text-blue-300 text-[10px] md:text-xs font-bold tracking-widest uppercase mb-8 md:mb-10 backdrop-blur-md shadow-xl ring-1 ring-blue-500/20">
-            <Code size={14} className="text-blue-400" />
-            KS SOFT
-          </motion.div>
-          
           <motion.h1 initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.1 }} className="text-5xl sm:text-7xl md:text-[8rem] font-black mb-4 md:mb-6 tracking-tighter leading-none text-white drop-shadow-2xl">
             {typedName}
             {typingPhase === "name" && <span className="animate-pulse text-blue-500">_</span>}
@@ -209,7 +213,7 @@ export default function Home() {
           </motion.h2>
           
           <motion.p initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.4 }} className="max-w-2xl text-sm sm:text-base md:text-lg text-slate-400 leading-relaxed md:leading-relaxed mb-10 md:mb-12 font-light px-2">
-            Transformo ideias e regras de negócio em sistemas web rápidos e escaláveis. <strong className="text-slate-200 font-medium">Do banco de dados à interface do usuário.</strong>
+            Transformamos ideias em sistemas web funcionais e organizados. <strong className="text-slate-200 font-medium">Do banco de dados até a tela do usuário.</strong>
           </motion.p>
         </section>
 
@@ -222,10 +226,10 @@ export default function Home() {
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="md:col-span-2 md:row-span-1 bg-gradient-to-br from-[#061126]/90 to-[#030919]/90 backdrop-blur-xl p-6 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border border-blue-900/30 hover:border-blue-500/50 transition-all duration-300 relative overflow-hidden group shadow-xl md:shadow-2xl ring-1 ring-blue-500/10 hover:ring-blue-500/20">
               <div className="absolute top-0 right-0 w-48 h-48 md:w-64 md:h-64 bg-blue-600/10 rounded-full blur-[60px] md:blur-[80px] group-hover:bg-blue-500/20 transition-all duration-500"></div>
               <h4 className="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4 flex items-center gap-2 md:gap-3">
-                <Coffee className="text-blue-400" size={20} /> A Mente por Trás do Código
+                <Coffee className="text-blue-400" size={20} /> Como trabalhamos
               </h4>
               <p className="text-slate-400 leading-relaxed text-sm md:text-base relative z-10 font-light">
-                Tenho 20 anos, estudo Análise e Desenvolvimento de Sistemas e atuo como <strong className="text-slate-200 font-medium">Analista de Projetos de TI Júnior</strong>. A <strong className="text-blue-400 font-medium">KS SOFT</strong> é o meu laboratório e agência, onde aplico engenharia de software para resolver problemas reais. Meu foco é escutar a dor do seu negócio e traduzir isso numa arquitetura que não trava e numa interface excelente.
+                Com formação em Análise e Desenvolvimento de Sistemas, a <strong className="text-blue-400 font-medium">Sanchetz</strong> foca na criação de softwares práticos e bem estruturados. Nosso objetivo é entender a necessidade do seu negócio e construir um sistema que funcione bem no dia a dia, sem enfeites desnecessários ou complicações.
               </p>
             </motion.div>
 
@@ -237,7 +241,7 @@ export default function Home() {
                   <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
                 </div>
                 <motion.div variants={terminalContainer} className="p-4 md:p-5 font-mono text-[11px] md:text-sm space-y-3 md:space-y-4 flex-grow overflow-y-auto custom-scrollbar">
-                  <motion.div variants={terminalLine}><span className="text-blue-500">kaik</span> <span className="text-slate-500">~/stack</span> $ ls -a</motion.div>
+                  <motion.div variants={terminalLine}><span className="text-blue-500">root</span> <span className="text-slate-500">~/sanchetz</span> $ ls -a</motion.div>
                   <div className="text-emerald-400/90 space-y-1.5 md:space-y-2 pl-2">
                     <motion.p variants={terminalLine}>.nextjs_ssr</motion.p>
                     <motion.p variants={terminalLine}>.nodejs_fastify</motion.p>
@@ -245,16 +249,16 @@ export default function Home() {
                     <motion.p variants={terminalLine}>.prisma_orm</motion.p>
                     <motion.p variants={terminalLine}>.tailwind_css</motion.p>
                   </div>
-                  <motion.div variants={terminalLine} className="pt-2"><span className="text-blue-500">kaik</span> <span className="text-slate-500">~/stack</span> $ run dev</motion.div>
-                  <motion.div variants={terminalLine} className="text-slate-400 pl-2">Compilando arquitetura...</motion.div>
-                  <motion.div variants={terminalLine} className="pt-2"><span className="text-blue-500">kaik</span> <span className="text-slate-500">~/stack</span> $ <span className="animate-pulse text-slate-300">_</span></motion.div>
+                  <motion.div variants={terminalLine} className="pt-2"><span className="text-blue-500">root</span> <span className="text-slate-500">~/sanchetz</span> $ run dev</motion.div>
+                  <motion.div variants={terminalLine} className="text-slate-400 pl-2">Compilando o projeto...</motion.div>
+                  <motion.div variants={terminalLine} className="pt-2"><span className="text-blue-500">root</span> <span className="text-slate-500">~/sanchetz</span> $ <span className="animate-pulse text-slate-300">_</span></motion.div>
                 </motion.div>
               </div>
             </motion.div>
             
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: 0.2 }} className="md:col-span-1 md:row-span-1 bg-[#061126]/60 backdrop-blur-md p-6 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border border-blue-900/30 flex flex-col justify-center relative overflow-hidden ring-1 ring-blue-500/10 hover:ring-blue-500/30 hover:border-blue-500/50 transition-all duration-300 group">
               <h4 className="text-xs md:text-sm font-bold text-slate-300 mb-4 md:mb-5 uppercase tracking-widest flex items-center gap-2">
-                <Zap className="text-blue-500" size={14}/> Arsenal Técnico
+                <Zap className="text-blue-500" size={14}/> Stack Tecnológica
               </h4>
               <div className="flex flex-wrap gap-2 relative z-10">
                 {['PostgreSQL', 'Prisma', 'Node', 'Fastify', 'TypeScript', 'Next.js'].map(tech => (
@@ -267,8 +271,8 @@ export default function Home() {
               <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-blue-500/20 flex items-center justify-center shrink-0 border border-blue-400/30 text-blue-300 mb-3 md:mb-5 group-hover:scale-110 transition-transform duration-500 shadow-[0_0_20px_rgba(59,130,246,0.3)]">
                 <Server size={20} />
               </div>
-              <h4 className="text-base md:text-lg font-bold text-white mb-1.5 md:mb-2">Performance Bruta</h4>
-              <p className="text-blue-200/70 text-[13px] md:text-sm leading-relaxed font-light">Sistemas construídos com lógica assíncrona. Feitos para escalar.</p>
+              <h4 className="text-base md:text-lg font-bold text-white mb-1.5 md:mb-2">Foco em desempenho</h4>
+              <p className="text-blue-200/70 text-[13px] md:text-sm leading-relaxed font-light">Sistemas construídos com código limpo, feitos para rodar de forma leve e fluida.</p>
             </motion.div>
 
           </div>
@@ -286,7 +290,7 @@ export default function Home() {
               className="cursor-pointer group bg-[#061126]/60 backdrop-blur-xl border border-blue-900/40 rounded-[1.5rem] md:rounded-[2.5rem] p-4 sm:p-6 lg:p-8 hover:border-blue-500/60 transition-all duration-500 hover:shadow-[0_20px_60px_-15px_rgba(37,99,235,0.4)] flex flex-col md:flex-row gap-5 lg:gap-10 ring-1 ring-blue-500/10 hover:ring-blue-500/30"
             >
               <div className="w-full md:w-1/2 h-48 sm:h-56 md:h-auto rounded-2xl md:rounded-3xl overflow-hidden relative border border-blue-900/30 bg-[#020510] flex items-center justify-center group-hover:border-blue-500/40 transition-colors shadow-inner">
-                <img src={projectsData.kssoft.image} alt="Tela inicial do KS SOFT PDV" className="w-full h-full object-cover md:object-contain p-2 sm:p-4 transition-transform duration-700 group-hover:scale-105" />
+                <img src={projectsData.kssoft.image} alt="Ecrã inicial do KS SOFT PDV" className="w-full h-full object-cover md:object-contain p-2 sm:p-4 transition-transform duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-blue-950/20 group-hover:bg-transparent transition-colors duration-500 mix-blend-overlay"></div>
                 <div className="absolute top-3 right-3 md:top-4 md:right-4 bg-blue-900/90 backdrop-blur-md text-white p-2.5 md:p-3 rounded-full opacity-100 md:opacity-0 group-hover:opacity-100 transition-all duration-300 transform md:translate-y-2 group-hover:translate-y-0 border border-blue-700 shadow-lg">
                   <MonitorPlay size={16} />
@@ -318,7 +322,7 @@ export default function Home() {
                 </div>
                 <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-grow">
                   <h4 className="text-lg md:text-xl font-bold text-slate-100 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.landing.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Interfaces otimizadas para velocidade.</p>
+                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Páginas rápidas e diretas.</p>
                   <div className="flex flex-wrap gap-2 mt-auto">
                     <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">Next.js</span>
                     <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">UI/UX</span>
@@ -336,7 +340,7 @@ export default function Home() {
                 </div>
                 <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-grow">
                   <h4 className="text-lg md:text-xl font-bold text-slate-100 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.linkbio.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Agregador para conversão final.</p>
+                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Centralizador de links prático.</p>
                   <div className="flex flex-wrap gap-2 mt-auto">
                     <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">Mobile-First</span>
                   </div>
@@ -349,7 +353,6 @@ export default function Home() {
                 onClick={() => setSelectedProject(projectsData.catalogo)}
                 className="cursor-pointer group bg-[#061126]/60 backdrop-blur-md border border-blue-900/30 rounded-[1.5rem] md:rounded-[2rem] p-4 md:p-5 flex flex-col hover:bg-[#081836]/80 hover:border-blue-500/50 transition-all duration-300 ring-1 ring-blue-500/10 hover:ring-blue-500/20 shadow-xl"
               >
-                {/* Aqui está o pulo do gato: scale-95 para mobile e pr-4 para o celular não cortar */}
                 <div className="w-full h-40 md:h-48 rounded-xl md:rounded-2xl overflow-hidden mb-4 md:mb-6 relative border border-blue-900/30 bg-[#020510] shadow-inner flex items-center justify-center p-2">
                   <div className="relative w-full max-w-[260px] flex items-end justify-center mt-4 group-hover:-translate-y-1 transition-transform duration-700 scale-95 sm:scale-100 pr-6 md:pr-4">
                     
@@ -391,7 +394,7 @@ export default function Home() {
                 
                 <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-grow">
                   <h4 className="text-lg md:text-xl font-bold text-slate-100 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.catalogo.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Gestão e vitrine inteligente.</p>
+                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Catálogo fácil de gerenciar.</p>
                   <div className="flex flex-wrap gap-2 mt-auto">
                     <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">Supabase</span>
                     <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">NextAuth</span>
@@ -422,9 +425,9 @@ export default function Home() {
         <section id="contato" className="max-w-4xl mx-auto px-5 md:px-6 py-20 md:py-32 relative z-10">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="bg-gradient-to-br from-blue-900/30 to-[#030716]/90 border border-blue-900/40 rounded-[2rem] md:rounded-[3rem] p-8 md:p-16 text-center relative overflow-hidden shadow-2xl ring-1 ring-blue-500/20">
             <div className="absolute top-0 right-0 w-full h-full bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.12] mix-blend-overlay pointer-events-none"></div>
-            <h2 className="text-3xl md:text-5xl font-black text-white mb-4 md:mb-6 tracking-tighter relative z-10">Bora codar sua ideia?</h2>
+            <h2 className="text-3xl md:text-5xl font-black text-white mb-4 md:mb-6 tracking-tighter relative z-10">Vamos tirar sua ideia do papel?</h2>
             <p className="text-slate-400 text-sm md:text-lg mb-8 md:mb-12 max-w-xl mx-auto relative z-10 leading-relaxed font-light">
-              Seja para automatizar seu negócio ou criar um sistema do zero. Me chama e vamos conversar.
+              Seja para organizar as tarefas do seu negócio ou criar um sistema do zero. Me mande uma mensagem e vamos conversar.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-3 md:gap-4 relative z-10">
               <a href="https://wa.me/5511932188497?text=Fala%20Kaik!%20Vi%20seu%20portf%C3%B3lio%20e%20queria%20trocar%20uma%20ideia%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer" className="px-6 md:px-8 py-3.5 md:py-4 bg-blue-600 text-white font-black rounded-xl md:rounded-2xl hover:bg-blue-500 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] text-[13px] md:text-sm tracking-wide w-full sm:w-auto">
@@ -450,7 +453,7 @@ export default function Home() {
         </section>
 
         <footer className="py-6 md:py-8 text-center text-slate-500 text-[10px] md:text-xs font-medium relative z-10 pb-10 md:pb-12 border-t border-blue-900/20 px-4">
-          Kaik Sousa © 2026. <span className="font-mono text-blue-500/50">KS SOFT</span>
+          Sanchetz © 2026. <span className="font-mono text-blue-500/50">Desenvolvimento Web</span>
         </footer>
       </main>
 
@@ -519,7 +522,7 @@ export default function Home() {
                 <div className="flex flex-wrap gap-2">{selectedProject.tags.map((tag: string) => (<span key={tag} className="px-3 md:px-4 py-1.5 bg-[#061126] border border-blue-900/40 text-blue-200 text-[10px] md:text-sm rounded-lg font-medium shadow-inner">{tag}</span>))}</div>
                 <div className="space-y-2 md:space-y-3"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2"><ChevronRight className="text-blue-500" size={18} /> O Problema</h4><p className="text-slate-400 leading-relaxed pl-6 text-[13px] md:text-base font-light">{selectedProject.problem}</p></div>
                 <div className="space-y-2 md:space-y-3"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2"><ChevronRight className="text-blue-500" size={18} /> A Solução</h4><p className="text-slate-400 leading-relaxed pl-6 text-[13px] md:text-base font-light">{selectedProject.solution}</p></div>
-                <div className="space-y-4 md:space-y-5 bg-[#061126]/40 p-5 md:p-10 rounded-2xl md:rounded-[1.5rem] border border-blue-900/30 mt-4 md:mt-8 ring-1 ring-blue-500/10"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2 md:gap-3"><Server className="text-blue-500" size={18} /> Detalhes da Arquitetura</h4><ul className="space-y-3 md:space-y-4 text-slate-400 pl-1 md:pl-2">{selectedProject.architecture.map((item: string, idx: number) => (<li key={idx} className="flex items-start gap-3 md:gap-4"><span className="text-blue-500 mt-0.5 md:mt-1 text-sm md:text-base">▹</span><span className="text-[13px] md:text-base leading-relaxed font-light">{item}</span></li>))}</ul></div>
+                <div className="space-y-4 md:space-y-5 bg-[#061126]/40 p-5 md:p-10 rounded-2xl md:rounded-[1.5rem] border border-blue-900/30 mt-4 md:mt-8 ring-1 ring-blue-500/10"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2 md:gap-3"><Server className="text-blue-500" size={18} /> Detalhes</h4><ul className="space-y-3 md:space-y-4 text-slate-400 pl-1 md:pl-2">{selectedProject.architecture.map((item: string, idx: number) => (<li key={idx} className="flex items-start gap-3 md:gap-4"><span className="text-blue-500 mt-0.5 md:mt-1 text-sm md:text-base">▹</span><span className="text-[13px] md:text-base leading-relaxed font-light">{item}</span></li>))}</ul></div>
               </div>
             </motion.div>
           </>
