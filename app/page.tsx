@@ -1,531 +1,1080 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
-import { Terminal, Code, X, ChevronRight, Server, ArrowUpRight, Zap, MonitorPlay, Coffee } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useMotionValue,
+  useTransform,
+  useMotionTemplate,
+} from 'framer-motion';
+import {
+  X,
+  ArrowUpRight,
+  ArrowDown,
+  Smartphone,
+  Sun,
+  Moon,
+  MessageCircle,
+  Mail,
+  Menu,
+  ShieldCheck,
+  Zap,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
+import InteractivePortfolio from './components/InteractivePortfolio';
+import ProcessSection from './components/ProcessSection';
 
-type ProjectData = {
-  id: string;
-  title: string;
-  subtitle: string;
-  tags: string[];
-  problem: string;
-  solution: string;
-  architecture: string[];
-  image: string;
-  highlight: boolean;
-};
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+});
 
-const projectsData: Record<string, ProjectData> = {
-  kssoft: {
-    id: 'kssoft',
-    title: 'KS SOFT PDV',
-    subtitle: 'Sistema de Frente de Caixa',
-    tags: ['Node.js', 'Fastify', 'PostgreSQL', 'Prisma', 'Vanilla JS'],
-    problem: 'Pequenos e médios comércios costumam sofrer com lentidão no caixa, principalmente quando a internet oscila.',
-    solution: 'Uma aplicação PDV 100% local, feita para responder rápido aos comandos e integrar facilmente com equipamentos como impressoras e leitores.',
-    architecture: [
-      'Backend construído em Node.js com foco em leveza.',
-      'Banco de dados organizado com PostgreSQL e Prisma ORM.',
-      'Interface construída com HTML/CSS e JavaScript para rodar em computadores mais simples.'
-    ],
-    image: '/ks-soft.png', 
-    highlight: true,
+const heroHighlights = ['sob medida', 'que convertem', 'rápidos no 4G'];
+
+const beneficiosItems = [
+  {
+    icon: <Zap size={19} />,
+    tag: 'Mobile-First',
+    title: 'Pensado primeiro para o celular',
+    desc: 'A maioria dos seus clientes chega pelo Instagram ou WhatsApp. O site abre leve no 4G e funciona com fluidez em qualquer tela.',
   },
-  landing: {
-    id: 'landing',
-    title: 'Landing Pages',
-    subtitle: 'Páginas Focadas em Conversão',
-    tags: ['Next.js', 'Tailwind', 'UI/UX'],
-    problem: 'O visitante costuma desistir de acessar uma oferta quando clica no link e a página demora muito para carregar ou é confusa.',
-    solution: 'Criação de páginas leves e diretas, estruturadas para facilitar a leitura e a ação do usuário.',
-    architecture: [
-      'Design responsivo, pensado primeiro para o celular.',
-      'Código otimizado para carregar rápido mesmo na internet móvel.',
-      'Estrutura visual organizada para não confundir o visitante.'
-    ],
-    image: '/meu-portfolio.png', 
-    highlight: false,
+  {
+    icon: <ShieldCheck size={19} />,
+    tag: 'Sem aluguel',
+    title: 'O projeto é 100% seu',
+    desc: 'Nada de mensalidade escondida para manter a página no ar. O código é seu e o domínio fica registrado no seu nome.',
   },
-  linkbio: {
-    id: 'linkbio',
-    title: 'Hub de Links (Bio)',
-    subtitle: 'Agregador de Links',
-    tags: ['Mobile-First', 'UI/UX', 'Conversão'],
-    problem: 'O Instagram permite apenas um link no perfil, dificultando a divulgação de vários produtos ou contatos ao mesmo tempo.',
-    solution: 'Uma página agregadora construída sob medida. Centraliza todos os seus links importantes em uma tela bem leve.',
-    architecture: [
-      'Interface feita para abrir rapidamente no navegador interno do Instagram.',
-      'Design direto ao ponto, com botões bem visíveis para facilitar o acesso.',
-      'Estrutura focada em carregar mesmo com internet 3G.'
-    ],
-    image: '/hub-link.svg', 
-    highlight: false,
+  {
+    icon: <Sparkles size={19} />,
+    tag: 'Pronto para usar',
+    title: 'Entrego tudo configurado',
+    desc: 'Domínio conectado, cadeado de segurança (HTTPS) e botão do WhatsApp já direcionando o cliente com mensagem pronta.',
   },
-  catalogo: {
-    id: 'catalogo',
-    title: 'Catálogo Digital',
-    subtitle: 'Catálogo de Produtos Dinâmico',
-    tags: ['Next.js', 'Supabase', 'Prisma', 'NextAuth'],
-    problem: 'Sistemas engessados dificultam a vida do lojista que precisa atualizar o estoque e os preços rapidamente pelo celular.',
-    solution: 'Plataforma web que funciona como um catálogo digital prático, onde o dono pode gerenciar os produtos facilmente de qualquer lugar.',
-    architecture: [
-      'Painel administrativo protegido com acesso exclusivo para o dono da loja.',
-      'Banco de dados em nuvem utilizando Supabase e Prisma.',
-      'Envio de fotos direto da galeria do celular, com layout fácil de usar.'
-    ],
-    image: 'mockup', 
-    highlight: false,
+  {
+    icon: <Clock size={19} />,
+    tag: 'Contato direto',
+    title: 'Você fala com quem constrói',
+    desc: 'Design, texto e programação nas mesmas mãos. Precisou ajustar um detalhe? É só chamar direto no WhatsApp.',
   },
-  future: {
-    id: 'future',
-    title: 'Em Breve',
-    subtitle: 'Novos projetos a caminho',
-    tags: ['Em desenvolvimento'],
-    problem: 'Organizando novas ideias e necessidades de clientes.',
-    solution: 'Aguarde as próximas atualizações. Estamos trabalhando em novos sistemas.',
-    architecture: ['Estruturando o banco de dados...', 'Construindo o visual...', 'Testando funcionalidades...'],
-    image: '', 
-    highlight: false,
-  }
-};
+];
 
-export default function Home() {
-  const [selectedProject, setSelectedProject] = useState<ProjectData | null>(null);
-  
-  const [typedName, setTypedName] = useState("");
-  const [typedSub, setTypedSub] = useState("");
-  const [typingPhase, setTypingPhase] = useState<"name" | "sub" | "done">("name");
-  
-  const fullNameStr = "Sanchetz";
-  const subStr = "Desenvolvimento Web";
+const gridNodes = [
+  { top: '120px', left: '16%', delay: '0s' },
+  { top: '200px', left: '82%', delay: '1.1s' },
+  { top: '320px', left: '12%', delay: '2.2s' },
+  { top: '440px', left: '86%', delay: '0.6s' },
+  { top: '160px', left: '52%', delay: '1.8s' },
+];
 
-  useEffect(() => {
-    let currentName = "";
-    const typeNameInterval = setInterval(() => {
-      if (currentName.length < fullNameStr.length) {
-        currentName = fullNameStr.substring(0, currentName.length + 1);
-        setTypedName(currentName);
-      } else {
-        clearInterval(typeNameInterval);
-        setTypingPhase("sub");
-        let currentSub = "";
-        const typeSubInterval = setInterval(() => {
-          if (currentSub.length < subStr.length) {
-            currentSub = subStr.substring(0, currentSub.length + 1);
-            setTypedSub(currentSub);
-          } else {
-            clearInterval(typeSubInterval);
-            setTypingPhase("done");
-          }
-        }, 50);
-      }
-    }, 100);
+const easeOutExpo = [0.22, 1, 0.36, 1] as const;
 
-    return () => clearInterval(typeNameInterval);
-  }, []);
+/* Botão Magnético GPU 60fps */
+function MagneticAction({
+  children,
+  className = '',
+  href,
+  target,
+  rel,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  href: string;
+  target?: string;
+  rel?: string;
+}) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 260, damping: 18 });
+  const springY = useSpring(y, { stiffness: 260, damping: 18 });
 
-  useEffect(() => {
-    if (selectedProject) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'unset';
-  }, [selectedProject]);
-
-  const fadeUp: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const offsetX = (e.clientX - rect.left - rect.width / 2) * 0.16;
+    const offsetY = (e.clientY - rect.top - rect.height / 2) * 0.2;
+    x.set(offsetX);
+    y.set(offsetY);
   };
 
-  const terminalContainer: Variants = {
-    hidden: { opacity: 1 },
-    visible: { opacity: 1, transition: { delayChildren: 0.3, staggerChildren: 0.15 } }
-  };
-  
-  const terminalLine: Variants = {
-    hidden: { opacity: 0, x: -10 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.3, ease: "easeOut" } }
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
   };
 
   return (
+    <motion.a
+      href={href}
+      target={target}
+      rel={rel}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ x: springX, y: springY }}
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.96 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+      className={className}
+    >
+      {children}
+    </motion.a>
+  );
+}
+
+/* Card com Spotlight suave seguindo o mouse e entrada em mola */
+function SpotlightCard({
+  children,
+  isDark,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  isDark: boolean;
+  className?: string;
+  delay?: number;
+}) {
+  const mouseX = useMotionValue(-300);
+  const mouseY = useMotionValue(-300);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(-300);
+    mouseY.set(-300);
+  };
+
+  const spotlightBg = useMotionTemplate`radial-gradient(340px circle at ${mouseX}px ${mouseY}px, ${
+    isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(29, 78, 216, 0.10)'
+  }, transparent 70%)`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.5, delay, ease: easeOutExpo }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      whileHover={{ y: -5 }}
+      whileTap={{ scale: 0.985 }}
+      className={`group relative overflow-hidden rounded-3xl border transition-all duration-300 ${
+        isDark
+          ? 'bg-slate-800/75 border-slate-700/80 hover:border-blue-400/50 shadow-xl'
+          : 'bg-white border-slate-200/90 hover:border-blue-400/70 shadow-[0_10px_30px_-15px_rgba(15,23,42,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(29,78,216,0.18)]'
+      } ${className}`}
+    >
+      <motion.div
+        className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{ background: spotlightBg }}
+      />
+      <div className="relative z-10 h-full flex flex-col">{children}</div>
+    </motion.div>
+  );
+}
+
+export default function Home() {
+  // Modo claro como padrão
+  const [isDark, setIsDark] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Palavra em destaque alternando na Hero
+  const [highlightIdx, setHighlightIdx] = useState(0);
+
+  // Deck de Diferenciais no Mobile
+  const [activeBeneficioIdx, setActiveBeneficioIdx] = useState(0);
+  const beneficiosScrollRef = useRef<HTMLDivElement>(null);
+
+  const [showFloatingWa, setShowFloatingWa] = useState(false);
+
+  // Luz Dinâmica e Quadriculado Azul (exclusivo da Hero)
+  const heroRef = useRef<HTMLElement>(null);
+  const rawMouseX = useMotionValue(600);
+  const rawMouseY = useMotionValue(260);
+  const smoothMouseX = useSpring(rawMouseX, { stiffness: 100, damping: 24 });
+  const smoothMouseY = useSpring(rawMouseY, { stiffness: 100, damping: 24 });
+
+  const heroAmbientLight = useMotionTemplate`radial-gradient(500px circle at ${smoothMouseX}px ${smoothMouseY}px, ${
+    isDark ? 'rgba(56, 189, 248, 0.24)' : 'rgba(29, 78, 216, 0.16)'
+  }, transparent 70%)`;
+
+  const heroGridMask = useMotionTemplate`radial-gradient(310px circle at ${smoothMouseX}px ${smoothMouseY}px, black 0%, transparent 100%)`;
+
+  // Barra de progresso e profundidade no scroll da Hero
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroScale = useTransform(heroScroll, [0, 1], [1, 0.94]);
+  const heroOpacity = useTransform(heroScroll, [0, 0.85], [1, 0.2]);
+  const heroY = useTransform(heroScroll, [0, 1], [0, 38]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setHighlightIdx((prev) => (prev + 1) % heroHighlights.length);
+    }, 3200);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 36);
+      setShowFloatingWa(y > 400);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    rawMouseX.set(e.clientX - rect.left);
+    rawMouseY.set(e.clientY - rect.top);
+  };
+
+  const handleBeneficiosScroll = () => {
+    const el = beneficiosScrollRef.current;
+    if (!el) return;
+    const cardWidth = el.scrollWidth / beneficiosItems.length;
+    const idx = Math.round(el.scrollLeft / cardWidth);
+    setActiveBeneficioIdx(Math.min(beneficiosItems.length - 1, Math.max(0, idx)));
+  };
+
+  const email = 'sanchetzweb@gmail.com';
+  const whatsappUrl =
+    'https://wa.me/5511932188497?text=Oi!%20Vi%20o%20portf%C3%B3lio%20da%20Sanchetz%20e%20queria%20conversar%20sobre%20um%20projeto.';
+
+  return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: `
-        html, body {
-          overflow-x: hidden !important;
-          max-width: 100% !important;
-          width: 100% !important;
-        }
-      ` }} />
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+          html { scroll-behavior: smooth; }
+          @keyframes shimmerSweep {
+            0% { transform: translateX(-170%) skewX(-22deg); }
+            55%, 100% { transform: translateX(310%) skewX(-22deg); }
+          }
+          @keyframes beamHorizontal {
+            0% { transform: translateX(-220px); opacity: 0; }
+            12% { opacity: 1; }
+            88% { opacity: 1; }
+            100% { transform: translateX(115vw); opacity: 0; }
+          }
+          @keyframes beamVertical {
+            0% { transform: translateY(-200px); opacity: 0; }
+            12% { opacity: 1; }
+            88% { opacity: 1; }
+            100% { transform: translateY(96vh); opacity: 0; }
+          }
+          @keyframes orbFloatA {
+            0%, 100% { transform: translate3d(-8%, -4%, 0) scale(1); }
+            50% { transform: translate3d(12%, 8%, 0) scale(1.12); }
+          }
+          @keyframes orbFloatB {
+            0%, 100% { transform: translate3d(10%, 6%, 0) scale(1.08); }
+            50% { transform: translate3d(-10%, -8%, 0) scale(0.95); }
+          }
+          @keyframes nodePulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.25; }
+            50% { transform: scale(1.7); opacity: 0.95; }
+          }
+          @keyframes borderSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          .animate-shimmer {
+            animation: shimmerSweep 3.5s infinite ease-in-out;
+          }
+          .animate-orb-a {
+            animation: orbFloatA 12s ease-in-out infinite;
+            will-change: transform;
+          }
+          .animate-orb-b {
+            animation: orbFloatB 15s ease-in-out infinite;
+            will-change: transform;
+          }
+          .animate-beam-x-1 {
+            animation: beamHorizontal 5.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            will-change: transform, opacity;
+          }
+          .animate-beam-x-2 {
+            animation: beamHorizontal 7.4s cubic-bezier(0.4, 0, 0.2, 1) infinite 2.1s;
+            will-change: transform, opacity;
+          }
+          .animate-beam-x-3 {
+            animation: beamHorizontal 6.6s cubic-bezier(0.4, 0, 0.2, 1) infinite 4.2s;
+            will-change: transform, opacity;
+          }
+          .animate-beam-y-1 {
+            animation: beamVertical 6.2s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.8s;
+            will-change: transform, opacity;
+          }
+          .animate-beam-y-2 {
+            animation: beamVertical 7.8s cubic-bezier(0.4, 0, 0.2, 1) infinite 3.1s;
+            will-change: transform, opacity;
+          }
+          .animate-beam-y-3 {
+            animation: beamVertical 6.9s cubic-bezier(0.4, 0, 0.2, 1) infinite 4.8s;
+            will-change: transform, opacity;
+          }
+          .animate-node-pulse {
+            animation: nodePulse 3.6s ease-in-out infinite;
+          }
+          .animate-border-spin {
+            animation: borderSpin 6s linear infinite;
+            will-change: transform;
+          }
+          .no-scrollbar::-webkit-scrollbar { display: none; }
+          .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+          .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+          .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+          .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(29, 78, 216, 0.4);
+            border-radius: 999px;
+          }
+        `,
+        }}
+      />
 
-      <main className="w-full max-w-full min-h-screen relative overflow-x-clip font-sans selection:bg-blue-500/30 bg-[#020714]">
-        
-        <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#3b82f615_1px,transparent_1px),linear-gradient(to_bottom,#3b82f615_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none [mask-image:radial-gradient(ellipse_60%_60%_at_50%_40%,#000_70%,transparent_100%)]"></div>
-          
-          <motion.div 
-            animate={{ scale: [1, 1.1, 1], opacity: [0.15, 0.3, 0.15] }} 
-            transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-            className="absolute top-[-5%] left-[-10%] w-[60%] h-[50%] rounded-full bg-blue-600/40 blur-[120px] md:blur-[150px] mix-blend-screen"
-          />
-          <motion.div 
-            animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.25, 0.1] }} 
-            transition={{ repeat: Infinity, duration: 10, ease: "easeInOut", delay: 1 }}
-            className="absolute top-[20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-cyan-600/30 blur-[120px] md:blur-[150px] mix-blend-screen"
-          />
-        </div>
+      {/* Barra de Progresso no Topo */}
+      <motion.div
+        style={{ scaleX }}
+        className={`fixed top-0 left-0 right-0 h-[3px] origin-left z-50 ${
+          isDark
+            ? 'bg-gradient-to-r from-blue-600 via-sky-400 to-blue-500'
+            : 'bg-gradient-to-r from-blue-800 via-blue-600 to-blue-500'
+        }`}
+      />
 
-        <motion.div 
-          initial={{ y: -100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: "easeOut" }}
-          className="fixed top-4 md:top-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-2xl"
+      <main
+        className={`${jakarta.className} w-full min-h-screen relative overflow-x-clip transition-colors duration-300 ${
+          isDark
+            ? 'bg-[#0F172A] text-slate-100 selection:bg-sky-400/25 selection:text-white'
+            : 'bg-[#F8FAFC] text-slate-900 selection:bg-blue-700/20 selection:text-blue-950'
+        }`}
+      >
+        {/* NAVBAR FLUTUANTE ADAPTATIVA */}
+        <motion.header
+          initial={{ y: -32, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.6, ease: easeOutExpo }}
+          className={`fixed left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+            isScrolled ? 'top-3 w-[90%] max-w-3xl' : 'top-4 w-[92%] max-w-4xl'
+          }`}
         >
-          <nav className="flex justify-between items-center px-2 py-2 bg-[#030919]/60 backdrop-blur-xl border border-blue-900/30 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.8)] ring-1 ring-blue-500/10">
-            <div className="flex items-center gap-2 ml-2 md:ml-4">
-              <img 
-                src="/simbolo.png" 
-                alt="Sanchetz Símbolo" 
-                className="w-8 h-8 object-contain md:hidden" 
-              />
-              <img 
-                src="/logo_principal.png" 
-                alt="Sanchetz Desenvolvimento Web" 
-                className="hidden md:block h-6 sm:h-7 w-auto object-contain" 
-              />
-            </div>
-            <div className="hidden md:flex gap-6 text-sm font-bold text-slate-400">
-              <a href="#inicio" className="hover:text-white transition-colors">Início</a>
-              <a href="#sobre" className="hover:text-white transition-colors">Background</a>
-              <a href="#ecossistema" className="hover:text-white transition-colors">Projetos</a>
-            </div>
-            <a href="#contato" className="px-4 md:px-6 py-2 md:py-2.5 bg-gradient-to-r from-blue-700 to-blue-500 text-white rounded-full hover:from-blue-600 hover:to-blue-400 shadow-[0_0_20px_rgba(59,130,246,0.4)] transition-all text-[10px] md:text-xs font-black flex items-center gap-1.5 md:gap-2 group tracking-wider md:tracking-widest uppercase">
-              Se interessou? <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
-          </nav>
-        </motion.div>
-
-        <section id="inicio" className="max-w-5xl mx-auto px-5 md:px-6 pt-36 md:pt-52 pb-16 md:pb-20 flex flex-col items-center text-center relative z-10 min-h-[85vh] justify-center">
-          <motion.h1 initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.1 }} className="text-5xl sm:text-7xl md:text-[8rem] font-black mb-4 md:mb-6 tracking-tighter leading-none text-white drop-shadow-2xl">
-            {typedName}
-            {typingPhase === "name" && <span className="animate-pulse text-blue-500">_</span>}
-            {typingPhase !== "name" && <span className="text-transparent">_</span>}
-          </motion.h1>
-          
-          <motion.h2 initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.2 }} className="text-lg sm:text-2xl md:text-4xl font-medium text-slate-300 mb-6 md:mb-8 tracking-tight min-h-[32px] md:min-h-[48px]">
-            {typedSub}
-            {typingPhase !== "name" && <span className="animate-pulse text-blue-500">_</span>}
-          </motion.h2>
-          
-          <motion.p initial="hidden" animate="visible" variants={fadeUp} transition={{ delay: 0.4 }} className="max-w-2xl text-sm sm:text-base md:text-lg text-slate-400 leading-relaxed md:leading-relaxed mb-10 md:mb-12 font-light px-2">
-            Transformamos ideias em sistemas web funcionais e organizados. <strong className="text-slate-200 font-medium">Do banco de dados até a tela do usuário.</strong>
-          </motion.p>
-        </section>
-
-        <section id="sobre" className="max-w-5xl mx-auto px-5 md:px-6 py-16 md:py-20 relative z-10">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} variants={fadeUp} className="mb-8 md:mb-12">
-            <h3 className="text-3xl md:text-5xl font-black text-white tracking-tighter mb-2 md:mb-4">Background</h3>
-          </motion.div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 md:gap-6 auto-rows-fr">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="md:col-span-2 md:row-span-1 bg-gradient-to-br from-[#061126]/90 to-[#030919]/90 backdrop-blur-xl p-6 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border border-blue-900/30 hover:border-blue-500/50 transition-all duration-300 relative overflow-hidden group shadow-xl md:shadow-2xl ring-1 ring-blue-500/10 hover:ring-blue-500/20">
-              <div className="absolute top-0 right-0 w-48 h-48 md:w-64 md:h-64 bg-blue-600/10 rounded-full blur-[60px] md:blur-[80px] group-hover:bg-blue-500/20 transition-all duration-500"></div>
-              <h4 className="text-xl md:text-2xl font-bold text-white mb-3 md:mb-4 flex items-center gap-2 md:gap-3">
-                <Coffee className="text-blue-400" size={20} /> Como trabalhamos
-              </h4>
-              <p className="text-slate-400 leading-relaxed text-sm md:text-base relative z-10 font-light">
-                Com formação em Análise e Desenvolvimento de Sistemas, a <strong className="text-blue-400 font-medium">Sanchetz</strong> foca na criação de softwares práticos e bem estruturados. Nosso objetivo é entender a necessidade do seu negócio e construir um sistema que funcione bem no dia a dia, sem enfeites desnecessários ou complicações.
-              </p>
-            </motion.div>
-
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: 0.1 }} className="md:col-span-1 md:row-span-2 bg-[#020510] p-2 rounded-[1.5rem] md:rounded-[2rem] border border-blue-900/30 relative group flex flex-col hover:border-blue-500/30 transition-all duration-300 ring-1 ring-blue-500/10 shadow-xl md:shadow-2xl">
-              <div className="bg-[#030716] rounded-[1.2rem] md:rounded-[1.5rem] h-full overflow-hidden flex flex-col relative z-10 border border-slate-800/50 min-h-[220px]">
-                <div className="bg-[#02040c] px-4 py-2.5 md:py-3 flex items-center gap-2 border-b border-blue-900/30 shrink-0">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
-                </div>
-                <motion.div variants={terminalContainer} className="p-4 md:p-5 font-mono text-[11px] md:text-sm space-y-3 md:space-y-4 flex-grow overflow-y-auto custom-scrollbar">
-                  <motion.div variants={terminalLine}><span className="text-blue-500">root</span> <span className="text-slate-500">~/sanchetz</span> $ ls -a</motion.div>
-                  <div className="text-emerald-400/90 space-y-1.5 md:space-y-2 pl-2">
-                    <motion.p variants={terminalLine}>.nextjs_ssr</motion.p>
-                    <motion.p variants={terminalLine}>.nodejs_fastify</motion.p>
-                    <motion.p variants={terminalLine}>.postgresql</motion.p>
-                    <motion.p variants={terminalLine}>.prisma_orm</motion.p>
-                    <motion.p variants={terminalLine}>.tailwind_css</motion.p>
-                  </div>
-                  <motion.div variants={terminalLine} className="pt-2"><span className="text-blue-500">root</span> <span className="text-slate-500">~/sanchetz</span> $ run dev</motion.div>
-                  <motion.div variants={terminalLine} className="text-slate-400 pl-2">Compilando o projeto...</motion.div>
-                  <motion.div variants={terminalLine} className="pt-2"><span className="text-blue-500">root</span> <span className="text-slate-500">~/sanchetz</span> $ <span className="animate-pulse text-slate-300">_</span></motion.div>
+          <nav
+            className={`rounded-full border backdrop-blur-xl transition-all duration-300 ${
+              isDark
+                ? 'bg-slate-900/80 border-slate-700/75 shadow-xl shadow-slate-950/45'
+                : isScrolled
+                ? 'bg-white/92 border-blue-200/80 shadow-lg shadow-blue-950/10'
+                : 'bg-white/85 border-slate-200/90 shadow-lg shadow-slate-200/60'
+            }`}
+          >
+            <div className="flex items-center justify-between px-3 py-2">
+              <a href="#inicio" className="flex items-center gap-2.5 ml-1 group">
+                <motion.div
+                  whileHover={{ rotate: 8, scale: 1.06 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                  className="w-9 h-9 rounded-full bg-slate-950 flex items-center justify-center p-1.5 ring-1 ring-slate-200/20 overflow-hidden shrink-0 shadow-xs"
+                >
+                  <img
+                    src="/simbolo.png"
+                    alt="Sanchetz"
+                    width={72}
+                    height={72}
+                    decoding="async"
+                    className="w-full h-full object-contain select-none"
+                  />
                 </motion.div>
-              </div>
-            </motion.div>
-            
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: 0.2 }} className="md:col-span-1 md:row-span-1 bg-[#061126]/60 backdrop-blur-md p-6 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border border-blue-900/30 flex flex-col justify-center relative overflow-hidden ring-1 ring-blue-500/10 hover:ring-blue-500/30 hover:border-blue-500/50 transition-all duration-300 group">
-              <h4 className="text-xs md:text-sm font-bold text-slate-300 mb-4 md:mb-5 uppercase tracking-widest flex items-center gap-2">
-                <Zap className="text-blue-500" size={14}/> Stack Tecnológica
-              </h4>
-              <div className="flex flex-wrap gap-2 relative z-10">
-                {['PostgreSQL', 'Prisma', 'Node', 'Fastify', 'TypeScript', 'Next.js'].map(tech => (
-                  <span key={tech} className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[10px] md:text-xs rounded-lg md:rounded-xl font-medium shadow-inner group-hover:border-blue-800 transition-colors">{tech}</span>
+                <span
+                  className={`font-extrabold tracking-tight text-base sm:text-lg ${
+                    isDark ? 'text-white' : 'text-slate-900'
+                  }`}
+                >
+                  Sanchetz<span className={isDark ? 'text-blue-500' : 'text-blue-700'}>.</span>
+                </span>
+              </a>
+
+              <div
+                className={`hidden md:flex items-center gap-7 text-xs font-semibold tracking-wide ${
+                  isDark ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                {[
+                  { label: 'Projetos', href: '#projetos' },
+                  { label: 'Diferenciais', href: '#diferenciais' },
+                  { label: 'Como funciona', href: '#processo' },
+                  { label: 'Contato', href: '#contato' },
+                ].map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className={`transition-colors ${
+                      isDark ? 'hover:text-sky-400' : 'hover:text-blue-700'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
                 ))}
               </div>
-            </motion.div>
 
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} transition={{ delay: 0.3 }} className="md:col-span-1 md:row-span-1 bg-gradient-to-br from-blue-900/30 to-cyan-900/10 p-6 md:p-8 rounded-[1.5rem] md:rounded-[2rem] border border-blue-900/40 flex flex-col justify-center items-start group hover:bg-blue-900/40 transition-all duration-300 ring-1 ring-blue-500/20 hover:ring-blue-500/40">
-              <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl md:rounded-2xl bg-blue-500/20 flex items-center justify-center shrink-0 border border-blue-400/30 text-blue-300 mb-3 md:mb-5 group-hover:scale-110 transition-transform duration-500 shadow-[0_0_20px_rgba(59,130,246,0.3)]">
-                <Server size={20} />
+              <div className="flex items-center gap-2">
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setIsDark(!isDark)}
+                  aria-label="Alternar tema"
+                  className={`p-2 rounded-full border transition-colors cursor-pointer ${
+                    isDark
+                      ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
+                      : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={isDark ? 'sun' : 'moon'}
+                      initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                      exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      {isDark ? <Sun size={15} /> : <Moon size={15} />}
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.button>
+
+                <motion.a
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.95 }}
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`hidden sm:inline-flex px-4 py-2 rounded-full text-xs font-bold items-center gap-1.5 text-white transition-colors shadow-md ${
+                    isDark
+                      ? 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/25'
+                      : 'bg-blue-700 hover:bg-blue-800 shadow-blue-800/25'
+                  }`}
+                >
+                  WhatsApp <ArrowUpRight size={14} />
+                </motion.a>
+
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  aria-label="Menu"
+                  className={`md:hidden p-2 rounded-full border transition-colors cursor-pointer ${
+                    isDark
+                      ? 'bg-slate-800 border-slate-700 text-slate-200'
+                      : 'bg-slate-100 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  {mobileMenuOpen ? <X size={15} /> : <Menu size={15} />}
+                </motion.button>
               </div>
-              <h4 className="text-base md:text-lg font-bold text-white mb-1.5 md:mb-2">Foco em desempenho</h4>
-              <p className="text-blue-200/70 text-[13px] md:text-sm leading-relaxed font-light">Sistemas construídos com código limpo, feitos para rodar de forma leve e fluida.</p>
-            </motion.div>
+            </div>
+          </nav>
 
-          </div>
-        </section>
-
-        <section id="ecossistema" className="max-w-6xl mx-auto px-5 md:px-6 py-16 md:py-20 relative z-10">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-50px" }} variants={fadeUp} className="mb-8 md:mb-12">
-            <h3 className="text-3xl md:text-5xl font-black text-white tracking-tighter">Projetos & Sistemas</h3>
-          </motion.div>
-          
-          <div className="flex flex-col gap-6 md:gap-8">
-            <motion.div 
-              whileHover={{ scale: 1.01, y: -4 }}
-              onClick={() => setSelectedProject(projectsData.kssoft)}
-              className="cursor-pointer group bg-[#061126]/60 backdrop-blur-xl border border-blue-900/40 rounded-[1.5rem] md:rounded-[2.5rem] p-4 sm:p-6 lg:p-8 hover:border-blue-500/60 transition-all duration-500 hover:shadow-[0_20px_60px_-15px_rgba(37,99,235,0.4)] flex flex-col md:flex-row gap-5 lg:gap-10 ring-1 ring-blue-500/10 hover:ring-blue-500/30"
-            >
-              <div className="w-full md:w-1/2 h-48 sm:h-56 md:h-auto rounded-2xl md:rounded-3xl overflow-hidden relative border border-blue-900/30 bg-[#020510] flex items-center justify-center group-hover:border-blue-500/40 transition-colors shadow-inner">
-                <img src={projectsData.kssoft.image} alt="Ecrã inicial do KS SOFT PDV" className="w-full h-full object-cover md:object-contain p-2 sm:p-4 transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-blue-950/20 group-hover:bg-transparent transition-colors duration-500 mix-blend-overlay"></div>
-                <div className="absolute top-3 right-3 md:top-4 md:right-4 bg-blue-900/90 backdrop-blur-md text-white p-2.5 md:p-3 rounded-full opacity-100 md:opacity-0 group-hover:opacity-100 transition-all duration-300 transform md:translate-y-2 group-hover:translate-y-0 border border-blue-700 shadow-lg">
-                  <MonitorPlay size={16} />
-                </div>
-              </div>
-              <div className="w-full md:w-1/2 flex flex-col justify-center py-2 pr-2 lg:pr-4">
-                <div className="hidden md:flex w-12 h-12 bg-blue-500/10 rounded-2xl items-center justify-center border border-blue-500/30 mb-5">
-                  <Code className="text-blue-400" size={22} />
-                </div>
-                <h4 className="text-2xl md:text-4xl font-black text-white mb-2 md:mb-3 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.kssoft.title}</h4>
-                <p className="text-slate-400 text-sm md:text-lg mb-4 md:mb-8 leading-relaxed font-light">{projectsData.kssoft.subtitle}</p>
-                <div className="flex flex-wrap gap-2 md:gap-2.5 mt-auto">
-                  {projectsData.kssoft.tags.map(tag => (
-                    <span key={tag} className="px-2.5 md:px-4 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[10px] md:text-xs rounded-lg md:rounded-xl font-medium shadow-inner">{tag}</span>
+          {/* Menu Mobile Flutuante */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: easeOutExpo }}
+                className={`mt-2 rounded-3xl border p-3 backdrop-blur-2xl md:hidden ${
+                  isDark
+                    ? 'bg-slate-900/95 border-slate-700 shadow-2xl'
+                    : 'bg-white/95 border-slate-200 shadow-xl'
+                }`}
+              >
+                <div className="flex flex-col gap-1 text-sm font-semibold">
+                  {[
+                    { label: 'Projetos', href: '#projetos' },
+                    { label: 'Diferenciais', href: '#diferenciais' },
+                    { label: 'Como funciona', href: '#processo' },
+                    { label: 'Contato', href: '#contato' },
+                  ].map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`py-2.5 px-4 rounded-2xl transition-colors ${
+                        isDark
+                          ? 'text-slate-200 hover:bg-slate-800'
+                          : 'text-slate-700 hover:bg-blue-50 hover:text-blue-800'
+                      }`}
+                    >
+                      {link.label}
+                    </a>
                   ))}
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-1.5 py-3 px-4 rounded-2xl text-center text-xs font-bold flex items-center justify-center gap-1.5 text-white ${
+                      isDark ? 'bg-blue-600' : 'bg-blue-700'
+                    }`}
+                  >
+                    Conversar no WhatsApp <ArrowUpRight size={14} />
+                  </a>
                 </div>
-              </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.header>
+
+        {/* 1. HERO COM QUADRICULADO AZUL + FEIXES AUTÔNOMOS + NÓS PULSANTES */}
+        <section
+          id="inicio"
+          ref={heroRef}
+          onMouseMove={handleHeroMouseMove}
+          className="relative min-h-[89svh] flex flex-col justify-center items-center px-5 pt-28 pb-16 overflow-hidden"
+        >
+          {/* Camada 1: Ondas azuis autônomas */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div
+              className={`animate-orb-a absolute -top-24 left-[8%] w-[360px] sm:w-[640px] h-[300px] sm:h-[360px] rounded-full blur-[95px] sm:blur-[115px] ${
+                isDark ? 'bg-blue-600/35' : 'bg-blue-700/24'
+              }`}
+            />
+            <div
+              className={`animate-orb-b absolute top-[24%] right-[4%] w-[300px] sm:w-[540px] h-[280px] sm:h-[340px] rounded-full blur-[95px] sm:blur-[115px] ${
+                isDark ? 'bg-sky-500/25' : 'bg-blue-600/20'
+              }`}
+            />
+          </div>
+
+          {/* Camada 2: Quadriculado azul nítido */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: isDark
+                ? 'linear-gradient(to right, rgba(59, 130, 246, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(59, 130, 246, 0.22) 1px, transparent 1px)'
+                : 'linear-gradient(to right, rgba(29, 78, 216, 0.17) 1px, transparent 1px), linear-gradient(to bottom, rgba(29, 78, 216, 0.17) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
+              maskImage: 'radial-gradient(ellipse 90% 74% at 50% 42%, black 42%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 90% 74% at 50% 42%, black 42%, transparent 100%)',
+            }}
+          />
+
+          {/* Camada 3: 6 Feixes de luz + Nós pulsantes */}
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+            style={{
+              maskImage: 'radial-gradient(ellipse 88% 72% at 50% 42%, black 38%, transparent 100%)',
+              WebkitMaskImage:
+                'radial-gradient(ellipse 88% 72% at 50% 42%, black 38%, transparent 100%)',
+            }}
+          >
+            <div
+              style={{ top: '120px' }}
+              className={`absolute left-0 w-44 h-[2px] rounded-full animate-beam-x-1 ${
+                isDark
+                  ? 'bg-gradient-to-r from-transparent via-blue-500 to-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.85)]'
+                  : 'bg-gradient-to-r from-transparent via-blue-700 to-blue-500 shadow-[0_0_12px_rgba(29,78,216,0.75)]'
+              }`}
+            />
+            <div
+              style={{ top: '280px' }}
+              className={`absolute left-0 w-52 h-[2px] rounded-full animate-beam-x-2 ${
+                isDark
+                  ? 'bg-gradient-to-r from-transparent via-sky-400 to-blue-600 shadow-[0_0_14px_rgba(56,189,248,0.8)]'
+                  : 'bg-gradient-to-r from-transparent via-blue-800 to-blue-600 shadow-[0_0_12px_rgba(30,64,175,0.75)]'
+              }`}
+            />
+            <div
+              style={{ top: '440px' }}
+              className={`absolute left-0 w-40 h-[2px] rounded-full animate-beam-x-3 ${
+                isDark
+                  ? 'bg-gradient-to-r from-transparent via-blue-400 to-sky-300 shadow-[0_0_14px_rgba(56,189,248,0.8)]'
+                  : 'bg-gradient-to-r from-transparent via-blue-700 to-blue-500 shadow-[0_0_12px_rgba(29,78,216,0.7)]'
+              }`}
+            />
+
+            <div
+              style={{ left: '120px' }}
+              className={`absolute top-0 w-[2px] h-40 rounded-full animate-beam-y-1 ${
+                isDark
+                  ? 'bg-gradient-to-b from-transparent via-blue-500 to-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.85)]'
+                  : 'bg-gradient-to-b from-transparent via-blue-700 to-blue-500 shadow-[0_0_12px_rgba(29,78,216,0.75)]'
+              }`}
+            />
+            <div
+              style={{ right: '80px' }}
+              className={`absolute top-0 w-[2px] h-44 rounded-full animate-beam-y-2 ${
+                isDark
+                  ? 'bg-gradient-to-b from-transparent via-sky-400 to-blue-600 shadow-[0_0_14px_rgba(56,189,248,0.8)]'
+                  : 'bg-gradient-to-b from-transparent via-blue-800 to-blue-600 shadow-[0_0_12px_rgba(30,64,175,0.75)]'
+              }`}
+            />
+            <div
+              style={{ left: '50%' }}
+              className={`hidden sm:block absolute top-0 w-[2px] h-36 rounded-full animate-beam-y-3 ${
+                isDark
+                  ? 'bg-gradient-to-b from-transparent via-blue-400 to-sky-300'
+                  : 'bg-gradient-to-b from-transparent via-blue-700 to-blue-500'
+              }`}
+            />
+
+            {gridNodes.map((node, i) => (
+              <span
+                key={i}
+                style={{ top: node.top, left: node.left, animationDelay: node.delay }}
+                className={`absolute w-2 h-2 rounded-full animate-node-pulse ${
+                  isDark
+                    ? 'bg-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.9)]'
+                    : 'bg-blue-700 shadow-[0_0_12px_rgba(29,78,216,0.8)]'
+                }`}
+              />
+            ))}
+          </div>
+
+          {/* Camada 4: Quadriculado azul acendendo sob o cursor (Desktop) */}
+          <motion.div
+            className="pointer-events-none hidden md:block absolute inset-0"
+            style={{
+              backgroundImage: isDark
+                ? 'linear-gradient(to right, rgba(56, 189, 248, 0.65) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.65) 1px, transparent 1px)'
+                : 'linear-gradient(to right, rgba(30, 64, 175, 0.52) 1px, transparent 1px), linear-gradient(to bottom, rgba(30, 64, 175, 0.52) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
+              maskImage: heroGridMask,
+              WebkitMaskImage: heroGridMask,
+            }}
+          />
+
+          {/* Halo acompanhando o mouse (Desktop) */}
+          <motion.div
+            className="pointer-events-none hidden md:block absolute inset-0"
+            style={{ background: heroAmbientLight }}
+          />
+
+          {/* Conteúdo Central */}
+          <motion.div
+            style={{ scale: heroScale, opacity: heroOpacity, y: heroY }}
+            className="relative z-10 max-w-4xl mx-auto flex flex-col items-center text-center"
+          >
+            {/* Título Principal Cinético */}
+            <h1
+              className={`text-[2.45rem] sm:text-6xl md:text-[4.65rem] font-extrabold tracking-[-0.045em] leading-[1.12] mb-7 max-w-4xl ${
+                isDark ? 'text-white' : 'text-slate-950'
+              }`}
+            >
+              <motion.span
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: easeOutExpo }}
+                className="inline-block"
+              >
+                Sites e sistemas
+              </motion.span>{' '}
+              <motion.span
+                layout
+                initial={{ opacity: 0, scale: 0.85, rotate: -3, y: 18 }}
+                animate={{ opacity: 1, scale: 1, rotate: -1.2, y: 0 }}
+                whileHover={{ rotate: 0, scale: 1.04 }}
+                transition={{
+                  layout: { type: 'spring', stiffness: 320, damping: 28 },
+                  opacity: { duration: 0.5, delay: 0.14 },
+                  scale: { type: 'spring', stiffness: 280, damping: 20, delay: 0.14 },
+                }}
+                className={`relative overflow-hidden inline-flex items-center justify-center align-baseline px-4 sm:px-5 py-0.5 sm:py-1 mx-1 my-1 rounded-2xl text-white tracking-[-0.03em] cursor-default select-none ${
+                  isDark
+                    ? 'bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 shadow-[0_14px_34px_-8px_rgba(37,99,235,0.6)]'
+                    : 'bg-gradient-to-r from-blue-800 via-blue-700 to-blue-600 shadow-[0_14px_34px_-8px_rgba(30,64,175,0.5)]'
+                }`}
+              >
+                <span className="pointer-events-none absolute inset-y-0 w-24 bg-white/30 blur-md animate-shimmer" />
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={heroHighlights[highlightIdx]}
+                    initial={{ y: 26, opacity: 0, rotateX: -45 }}
+                    animate={{ y: 0, opacity: 1, rotateX: 0 }}
+                    exit={{ y: -26, opacity: 0, rotateX: 45 }}
+                    transition={{ duration: 0.42, ease: easeOutExpo }}
+                    className="relative z-10 inline-block whitespace-nowrap"
+                  >
+                    {heroHighlights[highlightIdx]}
+                  </motion.span>
+                </AnimatePresence>
+              </motion.span>{' '}
+              <motion.span
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.22, ease: easeOutExpo }}
+                className="block mt-1"
+              >
+                para o seu negócio
+                <span className={isDark ? 'text-blue-500' : 'text-blue-700'}>.</span>
+              </motion.span>
+            </h1>
+
+            {/* Subtítulo */}
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3, ease: easeOutExpo }}
+              className={`text-sm sm:text-lg leading-relaxed max-w-xl mb-9 font-medium ${
+                isDark ? 'text-slate-300' : 'text-slate-600'
+              }`}
+            >
+              Do primeiro rascunho até o site no ar. Sem agência, sem enrolação e sem falar com três
+              pessoas diferentes —{' '}
+              <span className={isDark ? 'text-white font-bold' : 'text-slate-950 font-bold'}>
+                você trata direto comigo.
+              </span>
+            </motion.p>
+
+            {/* Botões de Ação com Física Magnética */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4, ease: easeOutExpo }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto"
+            >
+              <MagneticAction
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`relative overflow-hidden w-full sm:w-auto px-7 py-4 rounded-2xl font-bold text-sm inline-flex items-center justify-center gap-2.5 text-white transition-shadow group ${
+                  isDark
+                    ? 'bg-blue-600 hover:bg-blue-500 shadow-xl shadow-blue-600/30 hover:shadow-blue-500/45'
+                    : 'bg-blue-700 hover:bg-blue-800 shadow-xl shadow-blue-900/30 hover:shadow-blue-900/45'
+                }`}
+              >
+                <span className="pointer-events-none absolute inset-y-0 w-20 bg-white/25 blur-md animate-shimmer" />
+                <MessageCircle size={17} className="relative z-10" />
+                <span className="relative z-10">Conversar no WhatsApp</span>
+                <ArrowUpRight
+                  size={16}
+                  className="relative z-10 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                />
+              </MagneticAction>
+
+              <motion.a
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                href="#projetos"
+                className={`w-full sm:w-auto px-7 py-4 rounded-2xl font-bold text-sm inline-flex items-center justify-center gap-2 border transition-colors ${
+                  isDark
+                    ? 'bg-slate-800/85 border-slate-700 text-slate-100 hover:bg-slate-800'
+                    : 'bg-white/92 border-slate-200/90 text-slate-800 hover:border-blue-300 hover:bg-white shadow-md shadow-slate-200/60 backdrop-blur-sm'
+                }`}
+              >
+                Ver projetos
+                <motion.span
+                  animate={{ y: [0, 3, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+                  className={isDark ? 'text-blue-400' : 'text-blue-700'}
+                >
+                  <ArrowDown size={15} />
+                </motion.span>
+              </motion.a>
             </motion.div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 md:gap-6">
-              
-              <motion.div 
-                whileHover={{ scale: 1.02, y: -4 }}
-                onClick={() => setSelectedProject(projectsData.landing)}
-                className="cursor-pointer group bg-[#061126]/60 backdrop-blur-md border border-blue-900/30 rounded-[1.5rem] md:rounded-[2rem] p-4 md:p-5 flex flex-col hover:bg-[#081836]/80 hover:border-blue-500/50 transition-all duration-300 ring-1 ring-blue-500/10 hover:ring-blue-500/20 shadow-xl"
-              >
-                <div className="w-full h-40 md:h-48 rounded-xl md:rounded-2xl overflow-hidden mb-4 md:mb-6 relative border border-blue-900/30 bg-[#020510] shadow-inner">
-                  <img src={projectsData.landing.image} alt={projectsData.landing.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                </div>
-                <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-grow">
-                  <h4 className="text-lg md:text-xl font-bold text-slate-100 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.landing.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Páginas rápidas e diretas.</p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">Next.js</span>
-                    <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">UI/UX</span>
+            {/* Pílulas de Confiança */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.52 }}
+              className="mt-10 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-semibold"
+            >
+              {[
+                { icon: <Zap size={13} />, label: 'Rápido no celular' },
+                { icon: <Smartphone size={13} />, label: 'Código próprio' },
+                { icon: <ShieldCheck size={13} />, label: 'Sem mensalidade' },
+              ].map((chip, idx) => (
+                <motion.span
+                  key={chip.label}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.55 + idx * 0.08, duration: 0.4 }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border backdrop-blur-sm ${
+                    isDark
+                      ? 'bg-slate-800/70 border-slate-700/80 text-slate-200'
+                      : 'bg-white/85 border-blue-200/70 text-slate-700 shadow-xs'
+                  }`}
+                >
+                  <span className={isDark ? 'text-sky-400' : 'text-blue-700'}>{chip.icon}</span>
+                  {chip.label}
+                </motion.span>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Indicador Sutil de Scroll */}
+          <motion.a
+            href="#projetos"
+            aria-label="Rolar para projetos"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, y: [0, 6, 0] }}
+            transition={{
+              opacity: { delay: 0.75, duration: 0.5 },
+              y: { repeat: Infinity, duration: 2.1, ease: 'easeInOut' },
+            }}
+            className={`absolute bottom-5 left-1/2 -translate-x-1/2 w-6 h-10 rounded-full border flex justify-center pt-2 ${
+              isDark ? 'border-slate-700' : 'border-blue-400/70 bg-white/70 backdrop-blur-xs'
+            }`}
+          >
+            <span
+              className={`w-1 h-2 rounded-full ${isDark ? 'bg-blue-500' : 'bg-blue-700'}`}
+            />
+          </motion.a>
+        </section>
+
+        {/* Divisória Sutil */}
+        <div
+          className={`max-w-5xl mx-auto h-px ${
+            isDark
+              ? 'bg-gradient-to-r from-transparent via-slate-700/80 to-transparent'
+              : 'bg-gradient-to-r from-transparent via-blue-200/80 to-transparent'
+          }`}
+        />
+
+        {/* 2. PORTFÓLIO INTERATIVO */}
+        <InteractivePortfolio isDark={isDark} whatsappUrl={whatsappUrl} />
+
+        {/* 3. DIFERENCIAIS */}
+        <section id="diferenciais" className="max-w-5xl mx-auto px-5 py-14 sm:py-20 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.5, ease: easeOutExpo }}
+            className="mb-7"
+          >
+            <span
+              className={`text-xs font-bold uppercase tracking-widest block mb-2 ${
+                isDark ? 'text-sky-400' : 'text-blue-700'
+              }`}
+            >
+              Diferenciais
+            </span>
+            <h2
+              className={`text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] mb-1.5 ${
+                isDark ? 'text-white' : 'text-slate-900'
+              }`}
+            >
+              Feito para funcionar de verdade
+            </h2>
+            <p className={`text-xs sm:text-base ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              Sem promessa vazia nem termo complicado. O foco é fazer seu cliente entrar, entender e
+              chamar você.
+            </p>
+          </motion.div>
+
+          <div
+            ref={beneficiosScrollRef}
+            onScroll={handleBeneficiosScroll}
+            className="flex sm:grid sm:grid-cols-2 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar pb-2"
+          >
+            {beneficiosItems.map((item, idx) => (
+              <div key={idx} className="min-w-[85%] sm:min-w-0 snap-center flex">
+                <SpotlightCard isDark={isDark} delay={idx * 0.06} className="p-6 sm:p-7 w-full">
+                  <div className="flex items-center justify-between mb-5">
+                    <motion.div
+                      whileHover={{ rotate: 8, scale: 1.08 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${
+                        isDark
+                          ? 'bg-blue-500/15 border-blue-400/25 text-sky-400'
+                          : 'bg-blue-50 border-blue-200/80 text-blue-700'
+                      }`}
+                    >
+                      {item.icon}
+                    </motion.div>
+                    <span
+                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                        isDark
+                          ? 'bg-slate-900/70 border-slate-700 text-slate-300'
+                          : 'bg-blue-50/70 border-blue-200/70 text-blue-800'
+                      }`}
+                    >
+                      {item.tag}
+                    </span>
                   </div>
-                </div>
-              </motion.div>
+                  <h3
+                    className={`text-base sm:text-lg font-bold mb-2 ${
+                      isDark ? 'text-white' : 'text-slate-900'
+                    }`}
+                  >
+                    {item.title}
+                  </h3>
+                  <p
+                    className={`text-xs sm:text-sm leading-relaxed ${
+                      isDark ? 'text-slate-300' : 'text-slate-600'
+                    }`}
+                  >
+                    {item.desc}
+                  </p>
+                </SpotlightCard>
+              </div>
+            ))}
+          </div>
 
-              <motion.div 
-                whileHover={{ scale: 1.02, y: -4 }}
-                onClick={() => setSelectedProject(projectsData.linkbio)}
-                className="cursor-pointer group bg-[#061126]/60 backdrop-blur-md border border-blue-900/30 rounded-[1.5rem] md:rounded-[2rem] p-4 md:p-5 flex flex-col hover:bg-[#081836]/80 hover:border-blue-500/50 transition-all duration-300 ring-1 ring-blue-500/10 hover:ring-blue-500/20 shadow-xl"
-              >
-                <div className="w-full h-40 md:h-48 rounded-xl md:rounded-2xl overflow-hidden mb-4 md:mb-6 relative border border-blue-900/30 bg-[#020510] shadow-inner">
-                  <img src={projectsData.linkbio.image} alt={projectsData.linkbio.title} className="w-full h-full object-contain py-2 md:py-4 transition-transform duration-700 group-hover:scale-110" />
-                </div>
-                <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-grow">
-                  <h4 className="text-lg md:text-xl font-bold text-slate-100 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.linkbio.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Centralizador de links prático.</p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">Mobile-First</span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* CATÁLOGO DIGITAL (MOCKUP FRONTAL RESPONSIVO) */}
-              <motion.div 
-                whileHover={{ scale: 1.02, y: -4 }}
-                onClick={() => setSelectedProject(projectsData.catalogo)}
-                className="cursor-pointer group bg-[#061126]/60 backdrop-blur-md border border-blue-900/30 rounded-[1.5rem] md:rounded-[2rem] p-4 md:p-5 flex flex-col hover:bg-[#081836]/80 hover:border-blue-500/50 transition-all duration-300 ring-1 ring-blue-500/10 hover:ring-blue-500/20 shadow-xl"
-              >
-                <div className="w-full h-40 md:h-48 rounded-xl md:rounded-2xl overflow-hidden mb-4 md:mb-6 relative border border-blue-900/30 bg-[#020510] shadow-inner flex items-center justify-center p-2">
-                  <div className="relative w-full max-w-[260px] flex items-end justify-center mt-4 group-hover:-translate-y-1 transition-transform duration-700 scale-95 sm:scale-100 pr-6 md:pr-4">
-                    
-                    {/* MacBook Pro Premium */}
-                    <div className="w-[95%] relative flex flex-col items-center">
-                      <div className="w-full aspect-[16/10] bg-[#020617] p-1.5 md:p-2 rounded-t-xl border-[2.5px] border-[#1E293B] shadow-2xl relative z-10 overflow-hidden">
-                        <img 
-                          src="/catalogo.png" 
-                          alt="Desktop" 
-                          className="w-full h-full object-cover object-top rounded-sm relative z-10" 
-                          onError={(e) => {
-                            const t = e.target as HTMLImageElement;
-                            if (t.src.endsWith('.png')) t.src = '/catalogo.JPG';
-                            else if (t.src.endsWith('.JPG')) t.src = '/catalogo.jpeg';
-                          }}
-                        />
-                      </div>
-                      <div className="w-[115%] h-2 bg-gradient-to-b from-[#94A3B8] to-[#475569] rounded-b-md relative z-20 shadow-[0_15px_20px_rgba(0,0,0,0.6)] flex justify-center border-t border-white/20">
-                        <div className="w-1/5 h-[3px] bg-[#1E293B] rounded-b-sm opacity-60"></div>
-                      </div>
-                    </div>
-
-                    {/* iPhone 14/15 Premium (Fica perfeitamente ao lado sem cortar) */}
-                    <div className="absolute -bottom-2 -right-2 md:-right-1 w-[26%] aspect-[9/19.5] z-30 bg-[#020617] p-1 md:p-1.5 rounded-xl border-[2.5px] border-[#334155] shadow-[-15px_10px_25px_rgba(0,0,0,0.8)] group-hover:-translate-y-2 transition-transform duration-700 overflow-hidden">
-                      <div className="absolute top-1 left-1/2 -translate-x-1/2 w-[40%] h-[3px] bg-[#020617] rounded-full z-40"></div>
-                      <img 
-                        src="/catalogo-mobile.jpeg" 
-                        alt="Mobile" 
-                        className="w-full h-full object-cover object-top rounded-lg relative z-10" 
-                        onError={(e) => {
-                          const t = e.target as HTMLImageElement;
-                          if (t.src.endsWith('.jpeg')) t.src = '/catalogo-mobile.jpg';
-                          else if (t.src.endsWith('.jpg')) t.src = '/catalogo-mobile.png';
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="px-1 md:px-2 pb-1 md:pb-2 flex flex-col flex-grow">
-                  <h4 className="text-lg md:text-xl font-bold text-slate-100 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">{projectsData.catalogo.title}</h4>
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed mb-4 md:mb-6 flex-grow font-light">Catálogo fácil de gerenciar.</p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">Supabase</span>
-                    <span className="px-2.5 md:px-3 py-1 md:py-1.5 bg-[#020510] border border-blue-900/40 text-blue-200 text-[9px] md:text-[10px] rounded-md md:rounded-lg font-medium">NextAuth</span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* CARD: EM BREVE */}
-              <motion.div 
-                whileHover={{ scale: 1.02, y: -4 }}
-                onClick={() => setSelectedProject(projectsData.future)}
-                className="cursor-pointer group bg-[#061126]/20 backdrop-blur-sm border border-blue-900/40 border-dashed rounded-[1.5rem] md:rounded-[2rem] p-6 md:p-8 flex flex-col justify-between hover:bg-[#061126]/50 hover:border-blue-500/50 transition-all duration-300 shadow-xl"
-              >
-                <div>
-                  <Terminal className="text-blue-900 group-hover:text-blue-500 mb-4 md:mb-6 transition-colors" size={28} />
-                  <h4 className="text-lg md:text-xl font-bold text-blue-400/50 mb-1 md:mb-2 group-hover:text-blue-300 transition-colors tracking-tight">Em Breve</h4>
-                  <p className="text-[11px] md:text-xs text-slate-500 font-mono">Construindo...</p>
-                </div>
-                <div className="w-full h-1.5 bg-[#030919] rounded-full overflow-hidden mt-6 md:mt-8 border border-blue-900/20">
-                  <div className="h-full bg-blue-600/50 w-1/3 group-hover:w-full transition-all duration-[1500ms] ease-in-out"></div>
-                </div>
-              </motion.div>
-
-            </div>
+          {/* Indicadores dinâmicos no mobile */}
+          <div className="flex sm:hidden justify-center gap-1.5 mt-3">
+            {beneficiosItems.map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  activeBeneficioIdx === idx
+                    ? isDark
+                      ? 'w-7 bg-blue-500'
+                      : 'w-7 bg-blue-700'
+                    : 'w-1.5 bg-slate-300'
+                }`}
+              />
+            ))}
           </div>
         </section>
 
-        <section id="contato" className="max-w-4xl mx-auto px-5 md:px-6 py-20 md:py-32 relative z-10">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="bg-gradient-to-br from-blue-900/30 to-[#030716]/90 border border-blue-900/40 rounded-[2rem] md:rounded-[3rem] p-8 md:p-16 text-center relative overflow-hidden shadow-2xl ring-1 ring-blue-500/20">
-            <div className="absolute top-0 right-0 w-full h-full bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.12] mix-blend-overlay pointer-events-none"></div>
-            <h2 className="text-3xl md:text-5xl font-black text-white mb-4 md:mb-6 tracking-tighter relative z-10">Vamos tirar sua ideia do papel?</h2>
-            <p className="text-slate-400 text-sm md:text-lg mb-8 md:mb-12 max-w-xl mx-auto relative z-10 leading-relaxed font-light">
-              Seja para organizar as tarefas do seu negócio ou criar um sistema do zero. Me mande uma mensagem e vamos conversar.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-3 md:gap-4 relative z-10">
-              <a href="https://wa.me/5511932188497?text=Fala%20Kaik!%20Vi%20seu%20portf%C3%B3lio%20e%20queria%20trocar%20uma%20ideia%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer" className="px-6 md:px-8 py-3.5 md:py-4 bg-blue-600 text-white font-black rounded-xl md:rounded-2xl hover:bg-blue-500 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(37,99,235,0.3)] hover:shadow-[0_0_30px_rgba(37,99,235,0.5)] text-[13px] md:text-sm tracking-wide w-full sm:w-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                </svg>
-                WhatsApp
-              </a>
-              <a href="#" className="px-6 md:px-8 py-3.5 md:py-4 bg-[#030919] border border-blue-900/40 text-white font-bold rounded-xl md:rounded-2xl hover:bg-[#061126] transition-all flex items-center justify-center gap-2 text-[13px] md:text-sm shadow-inner w-full sm:w-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle>
-                </svg>
-                LinkedIn
-              </a>
-              <a href="#" className="px-6 md:px-8 py-3.5 md:py-4 bg-[#030919] border border-blue-900/40 text-white font-bold rounded-xl md:rounded-2xl hover:bg-[#061126] transition-all flex items-center justify-center gap-2 text-[13px] md:text-sm shadow-inner w-full sm:w-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400">
-                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path>
-                </svg>
-                GitHub
-              </a>
+        {/* 4. COMO FUNCIONA & DÚVIDAS */}
+        <ProcessSection isDark={isDark} />
+
+        {/* 5. CONTATO FINAL COM BORDER BEAM */}
+        <section id="contato" className="max-w-4xl mx-auto px-5 py-14 sm:py-24 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.55, ease: easeOutExpo }}
+            className="relative p-[1.5px] rounded-[2.05rem] overflow-hidden shadow-[0_24px_55px_-20px_rgba(29,78,216,0.22)]"
+          >
+            <div
+              className="pointer-events-none absolute -inset-[100%] animate-border-spin"
+              style={{
+                background: isDark
+                  ? 'conic-gradient(from 180deg, transparent 0deg, transparent 275deg, #38bdf8 320deg, #2563eb 360deg)'
+                  : 'conic-gradient(from 180deg, transparent 0deg, transparent 265deg, #1e40af 315deg, #3b82f6 360deg)',
+              }}
+            />
+
+            <div
+              className={`rounded-[2rem] p-8 sm:p-16 text-center relative overflow-hidden ${
+                isDark ? 'bg-slate-800/95' : 'bg-white'
+              }`}
+            >
+              <div
+                className={`pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[180px] rounded-full blur-[85px] ${
+                  isDark ? 'bg-blue-500/25' : 'bg-blue-600/20'
+                }`}
+              />
+
+              <h2
+                className={`text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] mb-3 relative z-10 ${
+                  isDark ? 'text-white' : 'text-slate-900'
+                }`}
+              >
+                Vamos tirar o seu projeto do papel?
+              </h2>
+              <p
+                className={`text-xs sm:text-base max-w-lg mx-auto mb-8 leading-relaxed relative z-10 ${
+                  isDark ? 'text-slate-300' : 'text-slate-600'
+                }`}
+              >
+                Me conte o que você precisa no WhatsApp ou por e-mail. Conversamos sem compromisso
+                para achar o melhor caminho para o seu negócio.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 relative z-10">
+                <MagneticAction
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-bold text-sm text-white transition-shadow ${
+                    isDark
+                      ? 'bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30'
+                      : 'bg-blue-700 hover:bg-blue-800 shadow-lg shadow-blue-900/30'
+                  }`}
+                >
+                  <span className="pointer-events-none absolute inset-y-0 w-20 bg-white/25 blur-md animate-shimmer" />
+                  <MessageCircle size={17} className="relative z-10" />
+                  <span className="relative z-10">Chamar no WhatsApp</span>
+                  <ArrowUpRight size={16} className="relative z-10" />
+                </MagneticAction>
+
+                <motion.a
+                  whileHover={{ scale: 1.03, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  href={`mailto:${email}`}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-bold text-sm border transition-colors ${
+                    isDark
+                      ? 'bg-slate-900/75 border-slate-700 text-slate-200 hover:border-sky-400/50 hover:text-white'
+                      : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800'
+                  }`}
+                >
+                  <Mail size={16} className={isDark ? 'text-sky-400' : 'text-blue-700'} />
+                  <span>{email}</span>
+                </motion.a>
+              </div>
             </div>
           </motion.div>
         </section>
 
-        <footer className="py-6 md:py-8 text-center text-slate-500 text-[10px] md:text-xs font-medium relative z-10 pb-10 md:pb-12 border-t border-blue-900/20 px-4">
-          Sanchetz © 2026. <span className="font-mono text-blue-500/50">Desenvolvimento Web</span>
+        {/* RODAPÉ */}
+        <footer
+          className={`py-8 text-center text-xs border-t relative z-10 px-4 ${
+            isDark ? 'border-slate-800 text-slate-400' : 'border-slate-200 text-slate-500'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3">
+            <span>Sanchetz © 2026 · Desenvolvimento Web · São Paulo, SP</span>
+            <span className="hidden sm:inline opacity-40">·</span>
+            <a
+              href={`mailto:${email}`}
+              className={`font-semibold transition-colors ${
+                isDark ? 'hover:text-sky-400' : 'hover:text-blue-700'
+              }`}
+            >
+              {email}
+            </a>
+          </div>
         </footer>
       </main>
 
+      {/* BOTÃO FLUTUANTE DE WHATSAPP */}
       <AnimatePresence>
-        {selectedProject && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)} className="fixed inset-0 bg-[#020510]/90 backdrop-blur-md z-50 cursor-pointer" />
-            <motion.div initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }} className="fixed inset-2 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-3xl h-[94vh] md:h-auto md:max-h-[85vh] overflow-y-auto bg-[#030919] border border-blue-900/40 rounded-2xl md:rounded-3xl shadow-[0_0_60px_rgba(0,0,0,0.9)] z-50 flex flex-col custom-scrollbar ring-1 ring-blue-500/20">
-              <div className="sticky top-0 bg-[#030919]/90 backdrop-blur-xl p-4 md:p-8 border-b border-blue-900/40 flex justify-between items-start z-20">
-                <div className="pr-4">
-                  <h3 className="text-xl md:text-3xl font-bold text-white mb-1 tracking-tight leading-tight">{selectedProject.title}</h3>
-                  <p className="text-blue-400 text-[11px] md:text-sm font-medium tracking-wide">{selectedProject.subtitle}</p>
-                </div>
-                <button onClick={() => setSelectedProject(null)} className="p-2 md:p-2.5 bg-[#061126] hover:bg-blue-900/50 rounded-lg md:rounded-xl text-blue-300 hover:text-white transition-colors ring-1 ring-blue-500/20 shrink-0"><X size={18} /></button>
-              </div>
-              
-              {/* ÁREA DA IMAGEM DO MODAL (MOCKUP FRONTAL PREMIUM GIGANTE) */}
-              {selectedProject.id === 'catalogo' ? (
-                <div className="w-full h-56 sm:h-72 md:h-[32rem] relative bg-[#020510] border-b border-blue-900/30 shrink-0 p-4 md:p-8 flex items-center justify-center overflow-hidden">
-                  
-                  <div className="relative w-full max-w-sm md:max-w-xl flex items-end justify-center mt-6 z-10 scale-95 md:scale-100">
-                    
-                    {/* MacBook Pro Premium Gigante */}
-                    <div className="w-[85%] md:w-[80%] relative flex flex-col items-center">
-                      <div className="w-full aspect-[16/10] bg-[#020617] p-2 md:p-3 rounded-t-xl md:rounded-t-2xl border-[3px] md:border-[4px] border-[#1E293B] shadow-2xl relative z-20 overflow-hidden">
-                        <img 
-                          src="/catalogo.png" 
-                          alt="Catalogo Desktop" 
-                          className="w-full h-full object-cover object-top rounded-md md:rounded-lg relative z-10" 
-                          onError={(e) => {
-                            const t = e.target as HTMLImageElement;
-                            if (t.src.endsWith('.png')) t.src = '/catalogo.JPG';
-                            else if (t.src.endsWith('.JPG')) t.src = '/catalogo.jpeg';
-                          }}
-                        />
-                      </div>
-                      <div className="w-[112%] h-3 md:h-5 bg-gradient-to-b from-[#94A3B8] to-[#475569] rounded-b-lg md:rounded-b-xl relative z-30 shadow-[0_25px_50px_rgba(0,0,0,0.9)] flex justify-center border-t border-white/20">
-                        <div className="w-1/5 h-1.5 md:h-2 bg-[#1E293B] rounded-b-md opacity-60"></div>
-                      </div>
-                    </div>
-
-                    {/* iPhone 14/15 Premium Gigante */}
-                    <div className="absolute -bottom-4 right-1 md:-right-2 w-[26%] md:w-[22%] aspect-[9/19.5] z-40 bg-[#020617] p-1.5 md:p-2.5 rounded-[1.2rem] md:rounded-[2rem] border-[3px] md:border-[4px] border-[#334155] shadow-[-20px_15px_40px_rgba(0,0,0,0.9)] overflow-hidden">
-                      <div className="absolute top-2 md:top-3.5 left-1/2 -translate-x-1/2 w-[40%] h-1.5 md:h-2 bg-[#020617] rounded-full z-40"></div>
-                      <img 
-                        src="/catalogo-mobile.jpeg" 
-                        alt="Catalogo Mobile" 
-                        className="w-full h-full object-cover object-top rounded-[0.9rem] md:rounded-[1.6rem] relative z-10" 
-                        onError={(e) => {
-                          const t = e.target as HTMLImageElement;
-                          if (t.src.endsWith('.jpeg')) t.src = '/catalogo-mobile.jpg';
-                          else if (t.src.endsWith('.jpg')) t.src = '/catalogo-mobile.png';
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ) : selectedProject.image && (
-                <div className="w-full h-40 sm:h-56 md:h-[22rem] relative bg-[#020510] border-b border-blue-900/30 shrink-0 p-3 md:p-8 flex items-center justify-center">
-                  <img src={selectedProject.image} alt={selectedProject.title} className="w-full h-full object-contain drop-shadow-2xl" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#030919] via-transparent to-transparent"></div>
-                </div>
-              )}
-
-              <div className="p-5 md:p-10 space-y-6 md:space-y-10 flex-grow">
-                <div className="flex flex-wrap gap-2">{selectedProject.tags.map((tag: string) => (<span key={tag} className="px-3 md:px-4 py-1.5 bg-[#061126] border border-blue-900/40 text-blue-200 text-[10px] md:text-sm rounded-lg font-medium shadow-inner">{tag}</span>))}</div>
-                <div className="space-y-2 md:space-y-3"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2"><ChevronRight className="text-blue-500" size={18} /> O Problema</h4><p className="text-slate-400 leading-relaxed pl-6 text-[13px] md:text-base font-light">{selectedProject.problem}</p></div>
-                <div className="space-y-2 md:space-y-3"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2"><ChevronRight className="text-blue-500" size={18} /> A Solução</h4><p className="text-slate-400 leading-relaxed pl-6 text-[13px] md:text-base font-light">{selectedProject.solution}</p></div>
-                <div className="space-y-4 md:space-y-5 bg-[#061126]/40 p-5 md:p-10 rounded-2xl md:rounded-[1.5rem] border border-blue-900/30 mt-4 md:mt-8 ring-1 ring-blue-500/10"><h4 className="text-base md:text-xl font-bold text-white flex items-center gap-2 md:gap-3"><Server className="text-blue-500" size={18} /> Detalhes</h4><ul className="space-y-3 md:space-y-4 text-slate-400 pl-1 md:pl-2">{selectedProject.architecture.map((item: string, idx: number) => (<li key={idx} className="flex items-start gap-3 md:gap-4"><span className="text-blue-500 mt-0.5 md:mt-1 text-sm md:text-base">▹</span><span className="text-[13px] md:text-base leading-relaxed font-light">{item}</span></li>))}</ul></div>
-              </div>
-            </motion.div>
-          </>
+        {showFloatingWa && (
+          <motion.a
+            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 20 }}
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chamar no WhatsApp"
+            className={`fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full font-bold text-xs text-white shadow-xl transition-colors ${
+              isDark
+                ? 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/30'
+                : 'bg-blue-700 hover:bg-blue-800 shadow-blue-900/35'
+            }`}
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+            </span>
+            <MessageCircle size={15} />
+            <span className="hidden sm:inline">WhatsApp</span>
+          </motion.a>
         )}
       </AnimatePresence>
     </>
