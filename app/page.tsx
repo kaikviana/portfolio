@@ -19,15 +19,16 @@ import {
   Sun,
   Moon,
   MessageCircle,
-  Mail,
   Menu,
   ShieldCheck,
   Zap,
   Clock,
   Sparkles,
 } from 'lucide-react';
+import WhyWebsiteSection from './components/WhyWebsiteSection';
 import InteractivePortfolio from './components/InteractivePortfolio';
 import ProcessSection from './components/ProcessSection';
+import ContactSection from './components/ContactSection';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -123,7 +124,7 @@ function MagneticAction({
   );
 }
 
-/* Card com Spotlight suave seguindo o mouse e entrada em mola */
+/* Card com Spotlight suave (sem pular no touch do mobile) */
 function SpotlightCard({
   children,
   isDark,
@@ -155,25 +156,37 @@ function SpotlightCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.5, delay, ease: easeOutExpo }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, delay, ease: easeOutExpo }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      whileHover={{ y: -5 }}
-      whileTap={{ scale: 0.985 }}
-      className={`group relative overflow-hidden rounded-3xl border transition-all duration-300 ${
+      className={`group relative overflow-hidden rounded-3xl border transition-all duration-300 sm:hover:-translate-y-1.5 ${
         isDark
           ? 'bg-slate-800/75 border-slate-700/80 hover:border-blue-400/50 shadow-xl'
           : 'bg-white border-slate-200/90 hover:border-blue-400/70 shadow-[0_10px_30px_-15px_rgba(15,23,42,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(29,78,216,0.18)]'
       } ${className}`}
     >
       <motion.div
-        className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="pointer-events-none hidden sm:block absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{ background: spotlightBg }}
       />
       <div className="relative z-10 h-full flex flex-col">{children}</div>
+    </motion.div>
+  );
+}
+
+/* Transição fluida ao descer a tela (responsivo) */
+function SectionReveal({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 32, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.6, ease: easeOutExpo }}
+    >
+      {children}
     </motion.div>
   );
 }
@@ -213,6 +226,7 @@ export default function Home() {
     damping: 30,
     restDelta: 0.001,
   });
+  const ambientScrollY = useTransform(scrollYProgress, [0, 1], ['0%', '60%']);
 
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -366,6 +380,14 @@ export default function Home() {
             : 'bg-[#F8FAFC] text-slate-900 selection:bg-blue-700/20 selection:text-blue-950'
         }`}
       >
+        {/* Brilho ambiente acompanhando a rolagem */}
+        <motion.div
+          style={{ y: ambientScrollY }}
+          className={`pointer-events-none fixed top-[20%] left-1/2 -translate-x-1/2 w-[320px] sm:w-[680px] h-[320px] sm:h-[420px] rounded-full blur-[120px] z-0 ${
+            isDark ? 'bg-blue-600/12' : 'bg-blue-500/8'
+          }`}
+        />
+
         {/* NAVBAR FLUTUANTE ADAPTATIVA */}
         <motion.header
           initial={{ y: -32, opacity: 0 }}
@@ -819,8 +841,8 @@ export default function Home() {
 
           {/* Indicador Sutil de Scroll */}
           <motion.a
-            href="#projetos"
-            aria-label="Rolar para projetos"
+            href="#porque-site"
+            aria-label="Rolar para a próxima seção"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, y: [0, 6, 0] }}
             transition={{
@@ -846,186 +868,122 @@ export default function Home() {
           }`}
         />
 
+        {/* 1.5 POR QUE TER UM SITE + RESUMO DOS SERVIÇOS */}
+        <SectionReveal>
+          <WhyWebsiteSection isDark={isDark} />
+        </SectionReveal>
+
         {/* 2. PORTFÓLIO INTERATIVO */}
-        <InteractivePortfolio isDark={isDark} whatsappUrl={whatsappUrl} />
+        <SectionReveal>
+          <InteractivePortfolio isDark={isDark} whatsappUrl={whatsappUrl} />
+        </SectionReveal>
 
         {/* 3. DIFERENCIAIS */}
-        <section id="diferenciais" className="max-w-5xl mx-auto px-5 py-14 sm:py-20 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.5, ease: easeOutExpo }}
-            className="mb-7"
-          >
-            <span
-              className={`text-xs font-bold uppercase tracking-widest block mb-2 ${
-                isDark ? 'text-sky-400' : 'text-blue-700'
-              }`}
+        <SectionReveal>
+          <section id="diferenciais" className="max-w-5xl mx-auto px-5 py-14 sm:py-20 relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.5, ease: easeOutExpo }}
+              className="mb-7"
             >
-              Diferenciais
-            </span>
-            <h2
-              className={`text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] mb-1.5 ${
-                isDark ? 'text-white' : 'text-slate-900'
-              }`}
-            >
-              Feito para funcionar de verdade
-            </h2>
-            <p className={`text-xs sm:text-base ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
-              Sem promessa vazia nem termo complicado. O foco é fazer seu cliente entrar, entender e
-              chamar você.
-            </p>
-          </motion.div>
-
-          <div
-            ref={beneficiosScrollRef}
-            onScroll={handleBeneficiosScroll}
-            className="flex sm:grid sm:grid-cols-2 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar pb-2"
-          >
-            {beneficiosItems.map((item, idx) => (
-              <div key={idx} className="min-w-[85%] sm:min-w-0 snap-center flex">
-                <SpotlightCard isDark={isDark} delay={idx * 0.06} className="p-6 sm:p-7 w-full">
-                  <div className="flex items-center justify-between mb-5">
-                    <motion.div
-                      whileHover={{ rotate: 8, scale: 1.08 }}
-                      transition={{ type: 'spring', stiffness: 360, damping: 18 }}
-                      className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${
-                        isDark
-                          ? 'bg-blue-500/15 border-blue-400/25 text-sky-400'
-                          : 'bg-blue-50 border-blue-200/80 text-blue-700'
-                      }`}
-                    >
-                      {item.icon}
-                    </motion.div>
-                    <span
-                      className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
-                        isDark
-                          ? 'bg-slate-900/70 border-slate-700 text-slate-300'
-                          : 'bg-blue-50/70 border-blue-200/70 text-blue-800'
-                      }`}
-                    >
-                      {item.tag}
-                    </span>
-                  </div>
-                  <h3
-                    className={`text-base sm:text-lg font-bold mb-2 ${
-                      isDark ? 'text-white' : 'text-slate-900'
-                    }`}
-                  >
-                    {item.title}
-                  </h3>
-                  <p
-                    className={`text-xs sm:text-sm leading-relaxed ${
-                      isDark ? 'text-slate-300' : 'text-slate-600'
-                    }`}
-                  >
-                    {item.desc}
-                  </p>
-                </SpotlightCard>
-              </div>
-            ))}
-          </div>
-
-          {/* Indicadores dinâmicos no mobile */}
-          <div className="flex sm:hidden justify-center gap-1.5 mt-3">
-            {beneficiosItems.map((_, idx) => (
               <span
-                key={idx}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  activeBeneficioIdx === idx
-                    ? isDark
-                      ? 'w-7 bg-blue-500'
-                      : 'w-7 bg-blue-700'
-                    : 'w-1.5 bg-slate-300'
+                className={`text-xs font-bold uppercase tracking-widest block mb-2 ${
+                  isDark ? 'text-sky-400' : 'text-blue-700'
                 }`}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* 4. COMO FUNCIONA & DÚVIDAS */}
-        <ProcessSection isDark={isDark} />
-
-        {/* 5. CONTATO FINAL COM BORDER BEAM */}
-        <section id="contato" className="max-w-4xl mx-auto px-5 py-14 sm:py-24 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.55, ease: easeOutExpo }}
-            className="relative p-[1.5px] rounded-[2.05rem] overflow-hidden shadow-[0_24px_55px_-20px_rgba(29,78,216,0.22)]"
-          >
-            <div
-              className="pointer-events-none absolute -inset-[100%] animate-border-spin"
-              style={{
-                background: isDark
-                  ? 'conic-gradient(from 180deg, transparent 0deg, transparent 275deg, #38bdf8 320deg, #2563eb 360deg)'
-                  : 'conic-gradient(from 180deg, transparent 0deg, transparent 265deg, #1e40af 315deg, #3b82f6 360deg)',
-              }}
-            />
-
-            <div
-              className={`rounded-[2rem] p-8 sm:p-16 text-center relative overflow-hidden ${
-                isDark ? 'bg-slate-800/95' : 'bg-white'
-              }`}
-            >
-              <div
-                className={`pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[180px] rounded-full blur-[85px] ${
-                  isDark ? 'bg-blue-500/25' : 'bg-blue-600/20'
-                }`}
-              />
-
+              >
+                Diferenciais
+              </span>
               <h2
-                className={`text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] mb-3 relative z-10 ${
+                className={`text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] mb-1.5 ${
                   isDark ? 'text-white' : 'text-slate-900'
                 }`}
               >
-                Vamos tirar o seu projeto do papel?
+                Feito para funcionar de verdade
               </h2>
-              <p
-                className={`text-xs sm:text-base max-w-lg mx-auto mb-8 leading-relaxed relative z-10 ${
-                  isDark ? 'text-slate-300' : 'text-slate-600'
-                }`}
-              >
-                Me conte o que você precisa no WhatsApp ou por e-mail. Conversamos sem compromisso
-                para achar o melhor caminho para o seu negócio.
+              <p className={`text-xs sm:text-base ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                Sem promessa vazia nem termo complicado. O foco é fazer seu cliente entrar, entender e
+                chamar você.
               </p>
+            </motion.div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 relative z-10">
-                <MagneticAction
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl font-bold text-sm text-white transition-shadow ${
-                    isDark
-                      ? 'bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/30'
-                      : 'bg-blue-700 hover:bg-blue-800 shadow-lg shadow-blue-900/30'
-                  }`}
-                >
-                  <span className="pointer-events-none absolute inset-y-0 w-20 bg-white/25 blur-md animate-shimmer" />
-                  <MessageCircle size={17} className="relative z-10" />
-                  <span className="relative z-10">Chamar no WhatsApp</span>
-                  <ArrowUpRight size={16} className="relative z-10" />
-                </MagneticAction>
-
-                <motion.a
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  href={`mailto:${email}`}
-                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-bold text-sm border transition-colors ${
-                    isDark
-                      ? 'bg-slate-900/75 border-slate-700 text-slate-200 hover:border-sky-400/50 hover:text-white'
-                      : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800'
-                  }`}
-                >
-                  <Mail size={16} className={isDark ? 'text-sky-400' : 'text-blue-700'} />
-                  <span>{email}</span>
-                </motion.a>
-              </div>
+            <div
+              ref={beneficiosScrollRef}
+              onScroll={handleBeneficiosScroll}
+              className="flex items-stretch sm:grid sm:grid-cols-2 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2"
+            >
+              {beneficiosItems.map((item, idx) => (
+                <div key={idx} className="min-w-[85%] sm:min-w-0 snap-center flex">
+                  <SpotlightCard isDark={isDark} delay={idx * 0.06} className="p-6 sm:p-7 w-full">
+                    <div className="flex items-center justify-between mb-5">
+                      <motion.div
+                        whileHover={{ rotate: 8, scale: 1.08 }}
+                        transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                        className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${
+                          isDark
+                            ? 'bg-blue-500/15 border-blue-400/25 text-sky-400'
+                            : 'bg-blue-50 border-blue-200/80 text-blue-700'
+                        }`}
+                      >
+                        {item.icon}
+                      </motion.div>
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                          isDark
+                            ? 'bg-slate-900/70 border-slate-700 text-slate-300'
+                            : 'bg-blue-50/70 border-blue-200/70 text-blue-800'
+                        }`}
+                      >
+                        {item.tag}
+                      </span>
+                    </div>
+                    <h3
+                      className={`text-base sm:text-lg font-bold mb-2 ${
+                        isDark ? 'text-white' : 'text-slate-900'
+                      }`}
+                    >
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed ${
+                        isDark ? 'text-slate-300' : 'text-slate-600'
+                      }`}
+                    >
+                      {item.desc}
+                    </p>
+                  </SpotlightCard>
+                </div>
+              ))}
             </div>
-          </motion.div>
-        </section>
+
+            {/* Indicadores dinâmicos no mobile */}
+            <div className="flex sm:hidden justify-center gap-1.5 mt-3">
+              {beneficiosItems.map((_, idx) => (
+                <span
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    activeBeneficioIdx === idx
+                      ? isDark
+                        ? 'w-7 bg-blue-500'
+                        : 'w-7 bg-blue-700'
+                      : 'w-1.5 bg-slate-300'
+                  }`}
+                />
+              ))}
+            </div>
+          </section>
+        </SectionReveal>
+
+        {/* 4. COMO FUNCIONA & DÚVIDAS */}
+        <SectionReveal>
+          <ProcessSection isDark={isDark} />
+        </SectionReveal>
+
+        {/* 5. CONTATO FINAL + FORMULÁRIO DE LEADS */}
+        <SectionReveal>
+          <ContactSection isDark={isDark} whatsappUrl={whatsappUrl} email={email} />
+        </SectionReveal>
 
         {/* RODAPÉ */}
         <footer

@@ -195,7 +195,7 @@ export default function InteractivePortfolio({
               : 'aspect-[16/10] w-full'
             : large
             ? 'aspect-[9/19] max-h-[68vh] w-full'
-            : 'aspect-[9/19] w-full'
+            : 'aspect-[9/18] max-h-[285px] sm:max-h-none w-full'
         }`}
       >
         <img
@@ -249,8 +249,8 @@ export default function InteractivePortfolio({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.22, ease: easeOutExpo }}
         className={`${
-          large ? 'w-[250px] sm:w-[275px]' : 'w-[205px] sm:w-[225px]'
-        } rounded-[2.4rem] border-[6px] border-slate-900 bg-[#020617] overflow-hidden shadow-2xl relative ring-1 ring-slate-700/60`}
+          large ? 'w-[250px] sm:w-[275px]' : 'w-[155px] sm:w-[220px]'
+        } rounded-[2rem] sm:rounded-[2.4rem] border-[5px] sm:border-[6px] border-slate-900 bg-[#020617] overflow-hidden shadow-2xl relative ring-1 ring-slate-700/60`}
       >
         <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-3.5 bg-slate-950 rounded-full z-20 flex items-center justify-center border border-slate-800/80">
           <div className="w-6 h-1 rounded-full bg-slate-800" />
@@ -488,13 +488,13 @@ export default function InteractivePortfolio({
                 </div>
 
                 {/* Moldura do Dispositivo */}
-                <div className="p-4 sm:p-6 flex items-center justify-center min-h-[380px] sm:min-h-[470px]">
+                <div className="p-3 sm:p-6 flex items-center justify-center min-h-[230px] sm:min-h-[450px]">
                   {renderDeviceFrame(false)}
                 </div>
               </div>
 
               {/* Detalhes do Projeto */}
-              <div className="lg:col-span-5 p-5 sm:p-8 flex flex-col justify-between">
+              <div className="lg:col-span-5 p-4 sm:p-8 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span
