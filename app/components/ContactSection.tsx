@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 const GOOGLE_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbz4dmFoG2c8Ko9bqOEnvAdMJYVJNSOsZzy1SC5swvlgzJ811-oAYi2bKg8O-L8DxSon/exec';
+  'https://script.google.com/macros/s/AKfycby8glsjR1njf7WfLEdLUCDZGWbXgxcHiaf_tB7yKmXqzOi_gdQ8Xs3t1C6rxdAvvsNI/exec';
 const TURNSTILE_SITE_KEY = '0x4AAAAAAAGrvhJ8alV8MPGnd';
 
 const RATE_LIMIT_KEY = 'sanchetz_lead_last_submit';
